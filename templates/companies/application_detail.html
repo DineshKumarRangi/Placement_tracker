@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}{{ application.company.name }} · PrepTrack{% endblock %}
+{% block page_title %}{{ application.company.name }} — {{ application.company.job_role }}{% endblock %}
+{% block page_subtitle %}<p class="text-xs text-slate-500">{{ application.company.package_ctc|default:'CTC TBD' }} · {{ application.company.location|default:'Location TBD' }}</p>{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'companies:application_list' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600">
+    <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+    Back to Applications
+  </a>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <!-- Application Status & Notes -->
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs h-fit space-y-5">
+    <div>
+      <h2 class="text-sm font-bold text-slate-900">Application Details</h2>
+      {% if application.company.eligibility_criteria %}
+      <p class="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600"><strong>Eligibility:</strong> {{ application.company.eligibility_criteria }}</p>
+      {% endif %}
+    </div>
+
+    <form method="post" class="space-y-3.5" data-loading>
+      {% csrf_token %}
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
+        {{ app_form.status }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Applied Date</label>
+        {{ app_form.applied_date }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Notes</label>
+        {{ app_form.notes }}
+      </div>
+      <button type="submit" name="update_app" value="1" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition">
+        Update Application
+      </button>
+    </form>
+
+    <form method="post" action="{% url 'companies:application_delete' application.pk %}" onsubmit="return confirm('Remove this application?');" class="border-t border-slate-100 pt-4">
+      {% csrf_token %}
+      <button type="submit" class="w-full rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition">
+        Delete Application
+      </button>
+    </form>
+  </div>
+
+  <!-- Interview Rounds -->
+  <div class="lg:col-span-2 space-y-6">
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+      <h3 class="text-sm font-bold text-slate-900 mb-4">Add Interview Round</h3>
+      <form method="post" class="grid gap-3 sm:grid-cols-3" data-loading>
+        {% csrf_token %}
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Round Type</label>
+          {{ round_form.round_type }}
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Date</label>
+          {{ round_form.round_date }}
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Result</label>
+          {{ round_form.result }}
+        </div>
+        <div class="sm:col-span-3">
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Notes</label>
+          {{ round_form.notes }}
+        </div>
+        <div class="sm:col-span-3 flex justify-end">
+          <button type="submit" name="add_round" value="1" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600 transition">
+            + Add Round
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+      <h3 class="text-sm font-bold text-slate-900 mb-4">Interview Rounds ({{ application.rounds.count }})</h3>
+      <div class="space-y-3">
+        {% for rnd in application.rounds.all %}
+        <div class="flex items-start justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-900">{{ rnd.get_round_type_display }}</span>
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold
+                {% if rnd.result == 'cleared' %}bg-emerald-50 text-emerald-700
+                {% elif rnd.result == 'rejected' %}bg-rose-50 text-rose-700
+                {% else %}bg-amber-50 text-amber-700{% endif %}">
+                {{ rnd.get_result_display }}
+              </span>
+            </div>
+            {% if rnd.round_date %}
+            <p class="mt-0.5 text-[11px] text-slate-500">Date: {{ rnd.round_date|date:"M d, Y" }}</p>
+            {% endif %}
+            {% if rnd.notes %}
+            <p class="mt-2 text-xs text-slate-600">{{ rnd.notes }}</p>
+            {% endif %}
+          </div>
+          <form method="post" action="{% url 'companies:round_delete' rnd.pk %}" onsubmit="return confirm('Delete this round?');">
+            {% csrf_token %}
+            <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+            </button>
+          </form>
+        </div>
+        {% empty %}
+        <p class="py-4 text-center text-xs text-slate-400">No interview rounds logged yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

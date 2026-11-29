@@ -1,0 +1,139 @@
+{% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
+<aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-950 text-slate-300 transition-transform duration-200 ease-out lg:translate-x-0">
+  <!-- Brand -->
+  <div class="flex h-16 items-center justify-between border-b border-slate-800/80 px-5">
+    <a href="{% url 'core:home' %}" class="flex items-center gap-2.5">
+      <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25">
+        <i data-lucide="compass" class="h-4 w-4"></i>
+      </div>
+      <div>
+        <span class="text-base font-bold tracking-tight text-white">PrepTrack</span>
+        <span class="block text-[10px] font-medium uppercase tracking-widest text-indigo-400">Placement OS</span>
+      </div>
+    </a>
+    <button id="close-sidebar-btn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden">
+      <i data-lucide="x" class="h-4 w-4"></i>
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm">
+    {% if user.is_admin_role %}
+      <p class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Admin Portal</p>
+      <a href="{% url 'dashboard:admin_home' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_home' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+        Admin Overview
+      </a>
+      <a href="{% url 'resources:admin_students' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_students' or url_name == 'admin_student_detail' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="users" class="h-4 w-4"></i>
+        Students
+      </a>
+      <a href="{% url 'resources:admin_topics' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_topics' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="layers" class="h-4 w-4"></i>
+        Topics & Categories
+      </a>
+      <a href="{% url 'resources:admin_curated_problems' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_curated_problems' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="code-2" class="h-4 w-4"></i>
+        Curated Problem Sets
+      </a>
+      <a href="{% url 'resources:admin_companies' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_companies' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="building-2" class="h-4 w-4"></i>
+        Company Drives
+      </a>
+      <a href="{% url 'resources:admin_resources' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_resources' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="book-open" class="h-4 w-4"></i>
+        Resources
+      </a>
+      <a href="{% url 'resources:admin_announcements' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_announcements' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="megaphone" class="h-4 w-4"></i>
+        Announcements
+      </a>
+      <a href="{% url 'resources:admin_reports' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_reports' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
+        Reports
+      </a>
+      <a href="{% url 'resources:admin_settings' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'admin_settings' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="settings" class="h-4 w-4"></i>
+        Settings
+      </a>
+    {% else %}
+      <p class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Overview</p>
+      <a href="{% url 'dashboard:student_home' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'student_home' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+        Dashboard
+      </a>
+      <a href="{% url 'analytics:overview' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if app_name == 'analytics' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="trending-up" class="h-4 w-4"></i>
+        Analytics & Reports
+      </a>
+
+      <p class="px-3 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Preparation</p>
+      <a href="{% url 'preparation:problem_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'problem_list' or url_name == 'problem_edit' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="code-2" class="h-4 w-4"></i>
+        DSA Tracker
+      </a>
+      <a href="{% url 'preparation:subject_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'subject_list' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="cpu" class="h-4 w-4"></i>
+        Core Subjects
+      </a>
+      <a href="{% url 'preparation:aptitude_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'aptitude_list' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="brain" class="h-4 w-4"></i>
+        Aptitude Log
+      </a>
+
+      <p class="px-3 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Placements</p>
+      <a href="{% url 'companies:application_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if app_name == 'companies' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="briefcase" class="h-4 w-4"></i>
+        Companies & Apps
+      </a>
+      <a href="{% url 'interviews:mock_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'mock_list' or url_name == 'mock_edit' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="mic" class="h-4 w-4"></i>
+        Mock Interviews
+      </a>
+      <a href="{% url 'interviews:resume_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'resume_list' or url_name == 'resume_edit' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="file-text" class="h-4 w-4"></i>
+        Resume Tracker
+      </a>
+
+      <p class="px-3 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Productivity</p>
+      <a href="{% url 'planner:planner' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if app_name == 'planner' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="calendar-check" class="h-4 w-4"></i>
+        Study Planner
+      </a>
+      <a href="{% url 'accounts:goals' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'goals' or url_name == 'goal_edit' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="target" class="h-4 w-4"></i>
+        Goals
+      </a>
+      <a href="{% url 'resources:student_resources' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'student_resources' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="library" class="h-4 w-4"></i>
+        Resources & Notices
+      </a>
+      <a href="{% url 'accounts:profile' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {% if url_name == 'profile' %}bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30{% else %}hover:bg-slate-900 hover:text-white{% endif %}">
+        <i data-lucide="user-circle" class="h-4 w-4"></i>
+        My Profile
+      </a>
+    {% endif %}
+  </nav>
+
+  <!-- Account Footer -->
+  <div class="border-t border-slate-800/80 p-3 space-y-1 text-sm">
+    {% if not user.is_admin_role %}
+    <a href="{% url 'accounts:profile' %}" class="flex items-center gap-3 rounded-xl px-3 py-2 font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition">
+      <i data-lucide="user-circle" class="h-4 w-4"></i>
+      Profile Settings
+    </a>
+    {% endif %}
+    <a href="{% url 'accounts:password_change' %}" class="flex items-center gap-3 rounded-xl px-3 py-2 font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition">
+      <i data-lucide="key-round" class="h-4 w-4"></i>
+      Change Password
+    </a>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2 font-medium text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition">
+        <i data-lucide="log-out" class="h-4 w-4"></i>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</aside>
+{% endwith %}

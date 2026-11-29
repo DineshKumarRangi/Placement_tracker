@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Company Drives · PrepTrack Admin{% endblock %}
+{% block page_title %}Manage Company Drives & Eligibility{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs h-fit">
+    <h2 class="text-sm font-bold text-slate-900 mb-4">Add Official Drive</h2>
+    <form method="post" class="space-y-3" data-loading>
+      {% csrf_token %}
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Company Name *</label>{{ form.name }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Job Role *</label>{{ form.job_role }}</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">CTC</label>{{ form.package_ctc }}</div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Location</label>{{ form.location }}</div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Deadline</label>{{ form.application_deadline }}</div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Drive Date</label>{{ form.drive_date }}</div>
+      </div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Eligibility Criteria</label>{{ form.eligibility_criteria }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Description</label>{{ form.description }}</div>
+      <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Publish Drive</button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 space-y-4">
+    {% for comp in companies %}
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">{{ comp.name }} — {{ comp.job_role }}</h3>
+          <p class="text-xs text-slate-500">{{ comp.package_ctc|default:'CTC TBD' }} · {{ comp.location|default:'Location TBD' }} · {{ comp.applicant_count }} student(s) tracking</p>
+          {% if comp.eligibility_criteria %}
+          <p class="mt-2 text-xs text-slate-600"><strong>Eligibility:</strong> {{ comp.eligibility_criteria }}</p>
+          {% endif %}
+        </div>
+        <form method="post" action="{% url 'resources:admin_company_delete' comp.pk %}" onsubmit="return confirm('Delete this drive?');">
+          {% csrf_token %}
+          <button class="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-400">No official drives published yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% if messages %}
+<div class="mb-5 space-y-2 no-print">
+  {% for message in messages %}
+  <div data-auto-dismiss class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xs
+    {% if message.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-800
+    {% elif message.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-800
+    {% elif message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800
+    {% else %}border-indigo-200 bg-indigo-50 text-indigo-800{% endif %}">
+    <div class="flex items-center gap-2.5">
+      {% if message.tags == 'error' %}
+        <i data-lucide="alert-circle" class="h-4 w-4 shrink-0 text-rose-600"></i>
+      {% elif message.tags == 'warning' %}
+        <i data-lucide="alert-triangle" class="h-4 w-4 shrink-0 text-amber-600"></i>
+      {% elif message.tags == 'success' %}
+        <i data-lucide="check-circle-2" class="h-4 w-4 shrink-0 text-emerald-600"></i>
+      {% else %}
+        <i data-lucide="info" class="h-4 w-4 shrink-0 text-indigo-600"></i>
+      {% endif %}
+      <span>{{ message }}</span>
+    </div>
+    <button type="button" onclick="this.parentElement.remove()" class="rounded-lg p-1 opacity-60 hover:opacity-100">
+      <i data-lucide="x" class="h-3.5 w-3.5"></i>
+    </button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Curated Problems · PrepTrack Admin{% endblock %}
+{% block page_title %}Curated Coding Problem Sets{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs h-fit">
+    <h2 class="text-sm font-bold text-slate-900 mb-4">Add Curated Problem</h2>
+    <form method="post" class="space-y-3" data-loading>
+      {% csrf_token %}
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Title *</label>{{ form.title }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">URL *</label>{{ form.url }}</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Platform</label>{{ form.platform }}</div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Topic</label>{{ form.topic }}</div>
+      </div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Difficulty</label>{{ form.difficulty }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Description</label>{{ form.description }}</div>
+      <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Publish Problem</button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+    <table class="w-full text-left text-xs">
+      <thead class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase text-slate-500">
+        <tr><th class="px-4 py-3">Problem</th><th class="px-4 py-3">Topic</th><th class="px-4 py-3">Difficulty</th><th class="px-4 py-3 text-right">Action</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for cp in problems %}
+        <tr>
+          <td class="px-4 py-3"><a href="{{ cp.url }}" target="_blank" class="font-bold text-slate-900 hover:text-indigo-600">{{ cp.title }}</a></td>
+          <td class="px-4 py-3 text-slate-600">{{ cp.topic.name|default:'—' }}</td>
+          <td class="px-4 py-3">{{ cp.get_difficulty_display }}</td>
+          <td class="px-4 py-3 text-right">
+            <form method="post" action="{% url 'resources:admin_curated_problem_delete' cp.pk %}">{% csrf_token %}<button class="text-rose-500 hover:text-rose-700">Delete</button></form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="p-6 text-center text-slate-400">No curated problems yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

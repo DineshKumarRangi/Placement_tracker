@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow panel">
+<h1>{% if object %}Edit{% else %}Add{% endif %} {{ name }}</h1><br>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button class="btn">Save {{ name }}</button> <a class="btn ghost" href="{% url key|add:'_list' %}">Cancel</a></form>
+</div>
+{% endblock %}

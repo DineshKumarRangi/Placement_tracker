@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top"><div><h1>{{ name|capfirst }}s</h1></div>
+<a class="btn" href="{% url key|add:'_add' %}">Add {{ name }}</a></div>
+<div class="tabs">
+  <a href="?" {% if not current %}class="on"{% endif %}>All</a>
+  {% for k, label in statuses %}<a href="?status={{ k }}" {% if current == k %}class="on"{% endif %}>{{ label }}</a>{% endfor %}
+</div>
+<div class="panel" style="overflow-x:auto">
+{% if rows %}
+<table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for obj, cells in rows %}<tr>
+  {% for f, v in cells %}<td>{% if f == "status" or f == "difficulty" %}<span class="tag {{ v|lower|cut:' ' }}">{{ v }}</span>{% else %}{{ v|default:"-" }}{% endif %}</td>{% endfor %}
+  <td style="white-space:nowrap"><a href="{% url key|add:'_edit' obj.pk %}">Edit</a> &nbsp; <a href="{% url key|add:'_delete' obj.pk %}">Delete</a></td>
+</tr>{% endfor %}</tbody></table>
+{% else %}<p class="empty">Nothing here yet. Add your first {{ name }} to start tracking.</p>{% endif %}
+</div>
+{% endblock %}

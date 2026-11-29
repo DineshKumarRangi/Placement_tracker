@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow panel"><h1>Delete {{ name }}?</h1>
+<p class="sub">"{{ object }}" will be removed permanently.</p>
+<form method="post">{% csrf_token %}<button class="btn danger">Delete {{ name }}</button> <a class="btn ghost" href="{% url key|add:'_list' %}">Keep it</a></form></div>
+{% endblock %}

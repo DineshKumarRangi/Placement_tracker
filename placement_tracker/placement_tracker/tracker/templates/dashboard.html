@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Hi, {{ user.username }}</h1>
+<p class="sub">Here is where your placement prep stands today.</p>
+<div class="grid">
+  <div class="panel"><h2>Prep tasks done</h2>
+    <div class="big">{{ percent }}%</div>
+    <div class="meter"><i style="width:{{ percent }}%"></i></div>
+    <span class="sub">{{ done }} of {{ total }} tasks</span></div>
+  <div class="panel"><h2>Problems practised</h2>
+    <div class="big">{{ solved }}</div><p class="sub" style="margin:8px 0 8px">solved or marked to revisit</p>
+    {% for label, n in diff %}<div class="row"><span>{{ label }}</span><b>{{ n }}</b></div>{% endfor %}</div>
+  <div class="panel"><h2>Application pipeline</h2>
+    {% for label, n in pipeline %}<div class="row"><span>{{ label }}</span><b>{{ n }}</b></div>{% endfor %}</div>
+</div>
+<div class="panel" style="margin-top:16px"><h2>Coming up</h2>
+{% for t in upcoming %}
+  <div class="row"><span><a href="{% url 'task_edit' t.pk %}">{{ t.title }}</a> <span class="tag">{{ t.get_category_display }}</span></span>
+  <span {% if t.due_date < today %}style="color:var(--bad)"{% endif %}>{{ t.due_date|date:"j M" }}{% if t.due_date < today %} (overdue){% endif %}</span></div>
+{% empty %}<p class="empty">No dated tasks. <a href="{% url 'task_add' %}">Add a prep task</a> with a due date.</p>{% endfor %}
+</div>
+{% endblock %}

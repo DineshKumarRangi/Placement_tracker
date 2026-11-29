@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Edit Mock Interview · PrepTrack{% endblock %}
+{% block page_title %}Edit Mock Interview{% endblock %}
+
+{% block content %}
+<div class="max-w-xl rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+  <form method="post" class="space-y-4" data-loading>
+    {% csrf_token %}
+    <div><label class="mb-1 block text-xs font-semibold text-slate-600">Interview Type</label>{{ form.interview_type }}</div>
+    <div class="grid grid-cols-2 gap-4">
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Date</label>{{ form.interview_date }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Self-Rating</label>{{ form.self_rating }}</div>
+    </div>
+    <div><label class="mb-1 block text-xs font-semibold text-slate-600">Interviewer</label>{{ form.interviewer_name }}</div>
+    <div><label class="mb-1 block text-xs font-semibold text-slate-600">Topics Covered</label>{{ form.topics_covered }}</div>
+    <div><label class="mb-1 block text-xs font-semibold text-slate-600">Feedback</label>{{ form.feedback }}</div>
+    <div><label class="mb-1 block text-xs font-semibold text-slate-600">Improvement Notes</label>{{ form.improvement_notes }}</div>
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Save Changes</button>
+      <a href="{% url 'interviews:mock_list' %}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

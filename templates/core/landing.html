@@ -1,0 +1,70 @@
+{% extends 'base_auth.html' %}
+{% block title %}PrepTrack · Smart Placement Preparation Tracker{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-950 text-white">
+  <!-- Navbar -->
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <div class="flex items-center gap-2.5">
+      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30">
+        <i data-lucide="compass" class="h-5 w-5 text-white"></i>
+      </div>
+      <span class="text-lg font-bold tracking-tight">PrepTrack</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'accounts:login' %}" class="rounded-xl px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
+      <a href="{% url 'accounts:register' %}" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-5xl px-6 pt-16 pb-20 text-center">
+    <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-300 mb-6">
+      <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
+      Built for College Placement Seasons
+    </div>
+    <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-6xl leading-tight">
+      Master your placement prep in <span class="bg-gradient-to-r from-indigo-400 via-violet-400 to-purple-400 bg-clip-text text-transparent">one workspace</span>.
+    </h1>
+    <p class="mx-auto mt-6 max-w-2xl text-base text-slate-400 sm:text-lg">
+      Track DSA problems, core CS subjects, aptitude scores, company applications, mock interviews, and daily study goals — with real-time readiness analytics.
+    </p>
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+      <a href="{% url 'accounts:register' %}" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-xl shadow-indigo-600/25 hover:from-indigo-500 hover:to-violet-500 transition">
+        Start Preparing Free
+        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+      </a>
+      <a href="{% url 'accounts:login' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800 transition">
+        Sign In to Dashboard
+      </a>
+    </div>
+  </section>
+
+  <!-- Feature Grid -->
+  <section class="mx-auto max-w-6xl px-6 pb-24">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
+          <i data-lucide="code-2" class="h-5 w-5"></i>
+        </div>
+        <h3 class="text-base font-semibold text-white">DSA & Coding Tracker</h3>
+        <p class="mt-2 text-sm text-slate-400">Log problems from LeetCode, GFG, and Codeforces with topic filters, revision flags, and duplicate-link protection.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+          <i data-lucide="cpu" class="h-5 w-5"></i>
+        </div>
+        <h3 class="text-base font-semibold text-white">Core CS & Aptitude</h3>
+        <p class="mt-2 text-sm text-slate-400">Track OS, DBMS, CN, OOP, and System Design confidence ratings alongside aptitude accuracy trends.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+          <i data-lucide="briefcase" class="h-5 w-5"></i>
+        </div>
+        <h3 class="text-base font-semibold text-white">Kanban & Interview Rounds</h3>
+        <p class="mt-2 text-sm text-slate-400">Manage company drives, deadlines, and interview rounds from Online Assessment to Offer.</p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

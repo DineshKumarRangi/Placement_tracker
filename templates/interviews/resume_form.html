@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Edit Resume · PrepTrack{% endblock %}
+{% block page_title %}Edit Resume Checklist{% endblock %}
+
+{% block content %}
+<div class="max-w-xl rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+  <form method="post" enctype="multipart/form-data" class="space-y-4" data-loading>
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{{ form.errors }}</div>
+    {% endif %}
+    <div class="grid grid-cols-3 gap-4">
+      <div class="col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Version Name</label>{{ form.version_name }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Ver #</label>{{ form.version_number }}</div>
+    </div>
+    <div><label class="mb-1 block text-xs font-semibold text-slate-600">Replace PDF (optional)</label>{{ form.file }}</div>
+    <div class="space-y-2 rounded-xl bg-slate-50 p-4 text-xs font-medium text-slate-700">
+      <label class="flex items-center gap-2">{{ form.is_active }} Set as Active Resume</label>
+      <label class="flex items-center gap-2">{{ form.project_docs_ready }} Project Documentation Ready</label>
+      <label class="flex items-center gap-2">{{ form.github_ready }} GitHub Profile Updated</label>
+      <label class="flex items-center gap-2">{{ form.linkedin_ready }} LinkedIn Profile Updated</label>
+      <label class="flex items-center gap-2">{{ form.skills_ready }} Skills Section Tailored</label>
+    </div>
+    <div><label class="mb-1 block text-xs font-semibold text-slate-600">Notes</label>{{ form.notes }}</div>
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Save Changes</button>
+      <a href="{% url 'interviews:resume_list' %}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

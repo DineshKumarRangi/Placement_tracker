@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Analytics & Reports · PrepTrack{% endblock %}
+{% block page_title %}Progress Analytics & Reports{% endblock %}
+{% block page_subtitle %}<p class="text-xs text-slate-500">Detailed breakdown of your preparation velocity and readiness formula</p>{% endblock %}
+
+{% block content %}
+<!-- Filter & Export Bar -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
+  <div class="flex items-center gap-2">
+    <a href="?range=7d" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold {% if range_key == '7d' %}bg-indigo-600 text-white{% else %}bg-white border border-slate-200 text-slate-600{% endif %}">7 Days</a>
+    <a href="?range=30d" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold {% if range_key == '30d' %}bg-indigo-600 text-white{% else %}bg-white border border-slate-200 text-slate-600{% endif %}">30 Days</a>
+    <a href="?range=90d" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold {% if range_key == '90d' %}bg-indigo-600 text-white{% else %}bg-white border border-slate-200 text-slate-600{% endif %}">90 Days</a>
+    <a href="?range=all" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold {% if range_key == 'all' %}bg-indigo-600 text-white{% else %}bg-white border border-slate-200 text-slate-600{% endif %}">All Time</a>
+  </div>
+  <div class="flex items-center gap-2">
+    <a href="{% url 'analytics:export_csv' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+      <i data-lucide="download" class="h-3.5 w-3.5"></i>
+      Download CSV
+    </a>
+    <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-600">
+      <i data-lucide="printer" class="h-3.5 w-3.5"></i>
+      Print / PDF
+    </button>
+  </div>
+</div>
+
+<!-- Readiness Breakdown -->
+<div class="mb-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+    <div>
+      <h2 class="text-sm font-bold text-slate-900">Placement Readiness Score: <span class="text-indigo-600">{{ readiness.total_score }}%</span></h2>
+      <p class="text-xs text-slate-500">Weighted formula: DSA (30%) + Core Subjects (25%) + Aptitude (15%) + Mocks & Resume (15%) + Consistency & Goals (15%)</p>
+    </div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-5 text-xs">
+    <div class="rounded-xl bg-slate-50 p-3.5"><p class="text-slate-500">DSA Solved (Range)</p><p class="mt-1 text-lg font-bold text-slate-900">{{ summary.dsa_solved }}</p></div>
+    <div class="rounded-xl bg-slate-50 p-3.5"><p class="text-slate-500">Aptitude Avg</p><p class="mt-1 text-lg font-bold text-slate-900">{{ summary.apt_avg }}%</p></div>
+    <div class="rounded-xl bg-slate-50 p-3.5"><p class="text-slate-500">Study Hours</p><p class="mt-1 text-lg font-bold text-slate-900">{{ summary.study_hours }}h</p></div>
+    <div class="rounded-xl bg-slate-50 p-3.5"><p class="text-slate-500">Mock Avg Rating</p><p class="mt-1 text-lg font-bold text-slate-900">{{ summary.mock_avg }}/5</p></div>
+    <div class="rounded-xl bg-slate-50 p-3.5"><p class="text-slate-500">Offers / Apps</p><p class="mt-1 text-lg font-bold text-emerald-600">{{ summary.offers }} / {{ summary.apps_total }}</p></div>
+  </div>
+</div>
+
+<!-- 6 Charts -->
+<div class="grid gap-6 lg:grid-cols-2">
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">DSA Solving Trend</h3>
+    <div class="h-56"><canvas id="dsaTrendChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Core Subject Completion (%)</h3>
+    <div class="h-56"><canvas id="subjAnalyticsChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Aptitude Accuracy Trend (%)</h3>
+    <div class="h-56"><canvas id="aptAnalyticsChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Study Consistency (Hours)</h3>
+    <div class="h-56"><canvas id="studyAnalyticsChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Application Pipeline</h3>
+    <div class="h-56"><canvas id="appAnalyticsChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Mock Interview Performance</h3>
+    <div class="h-56"><canvas id="mockAnalyticsChart"></canvas></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const d = {{ charts_json|safe }};
+  new Chart(document.getElementById('dsaTrendChart'), {
+    type: 'bar',
+    data: { labels: d.dsa.labels, datasets: [{ label: 'Problems Solved', data: d.dsa.counts, backgroundColor: '#6366f1', borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+  });
+  new Chart(document.getElementById('subjAnalyticsChart'), {
+    type: 'bar',
+    data: { labels: d.subjects.labels, datasets: [{ label: 'Completion %', data: d.subjects.pcts, backgroundColor: '#8b5cf6', borderRadius: 6 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, max: 100 } } }
+  });
+  new Chart(document.getElementById('aptAnalyticsChart'), {
+    type: 'line',
+    data: { labels: d.aptitude.labels, datasets: [{ label: 'Accuracy %', data: d.aptitude.acc, borderColor: '#0ea5e9', tension: 0.3, fill: false }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+  new Chart(document.getElementById('studyAnalyticsChart'), {
+    type: 'bar',
+    data: { labels: d.study.labels, datasets: [{ label: 'Hours', data: d.study.hours, backgroundColor: '#10b981', borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+  });
+  new Chart(document.getElementById('appAnalyticsChart'), {
+    type: 'doughnut',
+    data: { labels: d.apps.labels, datasets: [{ data: d.apps.counts, backgroundColor: ['#94a3b8', '#6366f1', '#8b5cf6', '#f59e0b', '#10b981', '#f43f5e'], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%' }
+  });
+  new Chart(document.getElementById('mockAnalyticsChart'), {
+    type: 'line',
+    data: { labels: d.mocks.labels, datasets: [{ label: 'Self Rating', data: d.mocks.ratings, borderColor: '#f59e0b', tension: 0.3 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 5 } } }
+  });
+</script>
+{% endblock %}

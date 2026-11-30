@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Project Portfolio{% endblock %}
+{% block page_title %}Project Portfolio{% endblock %}
+{% block page_subtitle %}<p class="text-xs text-slate-400">Showcase your engineering projects, tech stack, and live links</p>{% endblock %}
+
+{% block breadcrumbs %}
+  {% include 'partials/_breadcrumbs.html' with section='Profile' current='Projects' %}
+{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <!-- Add Project Form -->
+  <div class="card-dark p-5 lg:col-span-1 h-fit">
+    <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2 mb-4">
+      <i data-lucide="folder-plus" class="h-4 w-4 text-[#B7F34A]"></i>
+      Add Project
+    </h2>
+    <form method="post" class="space-y-3.5">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+        <p class="mt-1 text-xs text-rose-400">{{ field.errors.0 }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="w-full rounded-xl bg-[#B7F34A] px-4 py-2.5 text-sm font-semibold text-[#0B0F14] hover:bg-lime-300 transition">
+        Add Project
+      </button>
+    </form>
+  </div>
+
+  <!-- Projects Grid -->
+  <div class="lg:col-span-2 space-y-4">
+    {% if projects %}
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% for p in projects %}
+      <div class="card-dark p-5 card-hover flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-base font-semibold text-slate-100">{{ p.title }}</h3>
+            <div class="flex items-center gap-1 shrink-0">
+              <a href="{% url 'accounts:project_edit' p.pk %}" class="rounded-lg p-1.5 text-slate-400 hover:text-[#B7F34A] transition" title="Edit">
+                <i data-lucide="pencil" class="h-4 w-4"></i>
+              </a>
+              <form method="post" action="{% url 'accounts:project_delete' p.pk %}" onsubmit="return confirm('Delete this project?');">
+                {% csrf_token %}
+                <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:text-rose-400 transition" title="Delete">
+                  <i data-lucide="trash-2" class="h-4 w-4"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+          {% if p.tech_stack %}
+          <p class="mt-1.5 text-xs font-medium text-[#B7F34A]">{{ p.tech_stack }}</p>
+          {% endif %}
+          {% if p.description %}
+          <p class="mt-2 text-xs text-slate-400 leading-relaxed">{{ p.description }}</p>
+          {% endif %}
+        </div>
+        <div class="mt-4 flex items-center gap-3 pt-3 border-t border-slate-800 text-xs">
+          {% if p.github_url %}
+          <a href="{{ p.github_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-slate-300 hover:text-[#B7F34A]">
+            <i data-lucide="github" class="h-3.5 w-3.5"></i> GitHub
+          </a>
+          {% endif %}
+          {% if p.live_url %}
+          <a href="{{ p.live_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-slate-300 hover:text-[#B7F34A]">
+            <i data-lucide="globe" class="h-3.5 w-3.5"></i> Live Demo
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card-dark p-6">
+      {% include 'partials/_empty_state.html' with title='No projects added yet' message='Add your key academic or personal projects to strengthen your placement portfolio.' icon='folder-git-2' %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

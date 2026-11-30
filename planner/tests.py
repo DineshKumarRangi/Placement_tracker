@@ -56,3 +56,21 @@ class PlannerTests(TestCase):
         self.assertEqual(res.status_code, 302)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('PrepTrack', mail.outbox[0].subject)
+
+    def test_study_session_crud(self):
+        from planner.models import StudySession
+        self.client.login(username='plan_stud', password='Password123!')
+        res = self.client.post(
+            reverse('planner:session_list'),
+            {
+                'subject': 'DBMS',
+                'topic': 'B+ Trees & Indexing',
+                'session_date': timezone.localdate().isoformat(),
+                'duration_minutes': 60,
+                'is_completed': True,
+            },
+        )
+        self.assertEqual(res.status_code, 302)
+        sess = StudySession.objects.get(student=self.student, subject='DBMS')
+        self.client.post(reverse('planner:session_delete', args=[sess.pk]))
+        self.assertFalse(StudySession.objects.filter(pk=sess.pk).exists())

@@ -8,12 +8,14 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from core.decorators import student_required
-from preparation.forms import AptitudeLogForm, ProblemForm, SubjectProgressForm
+from preparation.forms import AptitudeLogForm, ProblemForm, RevisionRecordForm, SQLQuestionForm, SubjectProgressForm
 from preparation.models import (
     AptitudeCategory,
     AptitudeLog,
     CuratedProblem,
     Problem,
+    RevisionRecord,
+    SQLQuestion,
     SubjectProgress,
     Topic,
 )
@@ -318,3 +320,144 @@ def aptitude_delete_view(request, pk):
     log.delete()
     messages.success(request, 'Aptitude log deleted.')
     return redirect('preparation:aptitude_list')
+
+
+# ─── SQL Preparation Views ────────────────────────────────────────────────────
+
+
+@student_required
+def sql_list_view(request):
+    user = request.user
+    questions = SQLQuestion.objects.filter(student=user)
+
+    # Filters
+    q = request.GET.get('q', '').strip()
+    topic = request.GET.get('topic', '')
+    difficulty = request.GET.get('difficulty', '')
+    status = request.GET.get('status', '')
+
+    if q:
+        questions = questions.filter(Q(title__icontains=q) | Q(query_notes__icontains=q))
+    if topic:
+        questions = questions.filter(topic=topic)
+    if difficulty:
+        questions = questions.filter(difficulty=difficulty)
+    if status:
+        questions = questions.filter(status=status)
+
+    paginator = Paginator(questions, 15)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    if request.method == 'POST':
+        form = SQLQuestionForm(request.POST)
+        if form.is_valid():
+            sq = form.save(commit=False)
+            sq.student = user
+            sq.save()
+            messages.success(request, f'Added SQL question "{sq.title}".')
+            return redirect('preparation:sql_list')
+    else:
+        form = SQLQuestionForm()
+
+    all_qs = SQLQuestion.objects.filter(student=user)
+    solved_statuses = ['solved', 'needs_revision']
+    total_count = all_qs.count()
+    solved_count = all_qs.filter(status__in=solved_statuses).count()
+    revision_count = all_qs.filter(needs_revision=True).count()
+    today_solved = all_qs.filter(date_solved=timezone.localdate(), status__in=solved_statuses).count()
+
+    return render(request, 'preparation/sql_list.html', {
+        'questions': page_obj,
+        'page_obj': page_obj,
+        'form': form,
+        'total_count': total_count,
+        'solved_count': solved_count,
+        'revision_count': revision_count,
+        'today_solved': today_solved,
+        'topic_choices': SQLQuestion.TOPIC_CHOICES,
+        'difficulty_choices': [('easy', 'Easy'), ('medium', 'Medium'), ('hard', 'Hard')],
+        'status_choices': [('todo', 'To Do'), ('attempted', 'Attempted'), ('solved', 'Solved'), ('needs_revision', 'Needs Revision')],
+        'filters': {'q': q, 'topic': topic, 'difficulty': difficulty, 'status': status},
+    })
+
+
+@student_required
+def sql_edit_view(request, pk):
+    sql_q = get_object_or_404(SQLQuestion, pk=pk, student=request.user)
+    if request.method == 'POST':
+        form = SQLQuestionForm(request.POST, instance=sql_q)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'SQL question "{sql_q.title}" updated.')
+            return redirect('preparation:sql_list')
+    else:
+        form = SQLQuestionForm(instance=sql_q)
+    return render(request, 'preparation/sql_form.html', {'form': form, 'sql_q': sql_q})
+
+
+@student_required
+@require_POST
+def sql_delete_view(request, pk):
+    sql_q = get_object_or_404(SQLQuestion, pk=pk, student=request.user)
+    title = sql_q.title
+    sql_q.delete()
+    messages.success(request, f'Deleted SQL question "{title}".')
+    return redirect('preparation:sql_list')
+
+
+@student_required
+@require_POST
+def sql_toggle_revision_view(request, pk):
+    sql_q = get_object_or_404(SQLQuestion, pk=pk, student=request.user)
+    sql_q.needs_revision = not sql_q.needs_revision
+    sql_q.save()
+    state = 'flagged for revision' if sql_q.needs_revision else 'cleared from revision'
+    messages.success(request, f'"{sql_q.title}" {state}.')
+    return redirect('preparation:sql_list')
+
+
+# ─── Weak Topics & Revision History Views ─────────────────────────────────────
+
+
+@student_required
+def weak_topics_view(request):
+    user = request.user
+    if request.method == 'POST':
+        form = RevisionRecordForm(request.POST)
+        if form.is_valid():
+            rec = form.save(commit=False)
+            rec.student = user
+            rec.save()
+            messages.success(request, f'Logged revision for "{rec.title}".')
+            return redirect('preparation:weak_topics')
+    else:
+        form = RevisionRecordForm()
+
+    weak_subjects = [
+        sp for sp in SubjectProgress.objects.filter(student=user).select_related('topic')
+        if sp.is_weak_topic
+    ]
+    dsa_revisions = Problem.objects.filter(student=user, needs_revision=True).select_related('topic')
+    sql_revisions = SQLQuestion.objects.filter(student=user, needs_revision=True)
+    revision_history = RevisionRecord.objects.filter(student=user)[:30]
+
+    return render(
+        request,
+        'preparation/weak_topics.html',
+        {
+            'form': form,
+            'weak_subjects': weak_subjects,
+            'dsa_revisions': dsa_revisions,
+            'sql_revisions': sql_revisions,
+            'revision_history': revision_history,
+        },
+    )
+
+
+@student_required
+@require_POST
+def revision_delete_view(request, pk):
+    rec = get_object_or_404(RevisionRecord, pk=pk, student=request.user)
+    rec.delete()
+    messages.success(request, 'Revision record deleted.')
+    return redirect('preparation:weak_topics')

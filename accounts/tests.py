@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import Goal, StudentProfile, User
+from accounts.models import Goal, Project, StudentProfile, User
 
 
 class AccountsTests(TestCase):
@@ -50,3 +50,19 @@ class AccountsTests(TestCase):
     def test_password_reset_page_loads(self):
         res = self.client.get(reverse('accounts:password_reset'))
         self.assertEqual(res.status_code, 200)
+
+    def test_project_crud_and_profile_completion(self):
+        self.client.login(username='acc_student', password='Password123!')
+        res = self.client.post(
+            reverse('accounts:projects'),
+            {
+                'title': 'PrepTrack Platform',
+                'tech_stack': 'Django, SQLite, Tailwind',
+                'description': 'Smart placement preparation tracker',
+            },
+        )
+        self.assertEqual(res.status_code, 302)
+        proj = Project.objects.get(student=self.student, title='PrepTrack Platform')
+        self.client.post(reverse('accounts:project_delete', args=[proj.pk]))
+        self.assertFalse(Project.objects.filter(pk=proj.pk).exists())
+        self.assertGreater(self.student.student_profile.completion_percentage, 0)

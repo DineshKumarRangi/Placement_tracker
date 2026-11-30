@@ -73,17 +73,21 @@ Placement_tracker/
 | `accounts` | `/accounts/password/` | Change password | Authenticated |
 | `accounts` | `/accounts/password-reset/` | Request password reset email | Public |
 | `accounts` | `/accounts/goals/` | Preparation goals CRUD | Student |
+| `accounts` | `/accounts/projects/` | Student project portfolio CRUD | Student |
 | `dashboard` | `/dashboard/` | Student dashboard & Chart.js overview | Student |
 | `dashboard` | `/dashboard/admin-portal/` | Admin portal overview | Admin |
 | `preparation` | `/prep/dsa/` | DSA problem tracker (search, filter, sort, paginate) | Student |
+| `preparation` | `/prep/sql/` | SQL preparation tracker & query notes | Student |
 | `preparation` | `/prep/subjects/` | Core CS subject progress & weak-topic detection | Student |
 | `preparation` | `/prep/aptitude/` | Aptitude practice logs & accuracy chart | Student |
-| `companies` | `/companies/` | Kanban application board & deadline calendar | Student |
-| `companies` | `/companies/<id>/` | Application details & interview rounds | Student |
-| `interviews` | `/interviews/mocks/` | Mock interview tracker | Student |
-| `interviews` | `/interviews/resumes/` | PDF resume versions & readiness checklist | Student |
+| `preparation` | `/prep/weak-topics/` | Weak topics, revision queues & revision history | Student |
+| `companies` | `/companies/` | 7-stage Kanban application board & deadline calendar | Student |
+| `companies` | `/companies/<id>/` | Application details, stage history & interview rounds | Student |
+| `interviews` | `/interviews/mocks/` | Mock interview tracker & score analytics | Student |
+| `interviews` | `/interviews/resumes/` | PDF resume versions & 9-point readiness checklist | Student |
 | `interviews` | `/interviews/resumes/<id>/download/` | Ownership-checked PDF download | Owner / Admin |
 | `planner` | `/planner/` | Weekly study planner, recurring tasks & reminders | Student |
+| `planner` | `/planner/sessions/` | Focused study sessions & time tracking | Student |
 | `planner` | `/planner/send-reminders/` | Send email reminder digest | Student |
 | `analytics` | `/analytics/` | Date-filtered analytics & print-friendly report | Student |
 | `analytics` | `/analytics/export/csv/` | Downloadable CSV preparation report | Student |

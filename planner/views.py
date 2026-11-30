@@ -9,8 +9,8 @@ from django.views.decorators.http import require_POST
 
 from core.decorators import student_required
 from core.services import get_in_app_reminders
-from planner.forms import StudyTaskForm
-from planner.models import StudyTask
+from planner.forms import StudySessionForm, StudyTaskForm
+from planner.models import StudySession, StudyTask
 
 
 @student_required
@@ -161,3 +161,49 @@ def send_email_reminder_view(request):
     )
     messages.success(request, f'Reminder digest sent to {request.user.email}.')
     return redirect('planner:planner')
+
+
+@student_required
+def session_list_view(request):
+    user = request.user
+    today = timezone.localdate()
+    week_start = today - timedelta(days=today.weekday())
+
+    if request.method == 'POST':
+        form = StudySessionForm(request.POST)
+        if form.is_valid():
+            session = form.save(commit=False)
+            session.student = user
+            session.save()
+            messages.success(request, f'Logged study session: {session.subject} ({session.duration_minutes}m).')
+            return redirect('planner:session_list')
+    else:
+        form = StudySessionForm(initial={'session_date': today, 'is_completed': True})
+
+    sessions = StudySession.objects.filter(student=user)
+    total_sessions = sessions.count()
+    week_minutes = sum(s.duration_minutes for s in sessions.filter(session_date__gte=week_start, is_completed=True))
+    today_count = sessions.filter(session_date=today).count()
+    total_hours = round(sum(s.duration_minutes for s in sessions if s.is_completed) / 60.0, 1)
+
+    return render(
+        request,
+        'planner/session_list.html',
+        {
+            'sessions': sessions[:50],
+            'form': form,
+            'total_sessions': total_sessions,
+            'week_hours': round(week_minutes / 60.0, 1),
+            'today_count': today_count,
+            'total_hours': total_hours,
+        },
+    )
+
+
+@student_required
+@require_POST
+def session_delete_view(request, pk):
+    session = get_object_or_404(StudySession, pk=pk, student=request.user)
+    session.delete()
+    messages.success(request, 'Study session deleted.')
+    return redirect('planner:session_list')

@@ -3,57 +3,65 @@
 {% block page_title %}Placement Dashboard{% endblock %}
 {% block page_subtitle %}<p class="text-xs text-slate-500">Real-time overview of your preparation & placement readiness</p>{% endblock %}
 
+{% block breadcrumbs %}
+  {% include 'partials/_breadcrumbs.html' with current='Dashboard' %}
+{% endblock %}
+
 {% block content %}
 <!-- Top Readiness & Streak Banner -->
 <div class="mb-6 grid gap-5 lg:grid-cols-3">
-  <div class="lg:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 p-6 text-white shadow-lg">
+  <div class="lg:col-span-2 rounded-2xl border border-[#B7F34A]/25 bg-gradient-to-br from-[#111820] via-[#131c26] to-[#0B0F14] p-6 text-slate-100 shadow-lg">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-indigo-200">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#B7F34A]/15 px-3 py-1 text-[11px] font-semibold text-[#B7F34A]">
           <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
           Overall Placement Readiness
         </span>
         <div class="mt-3 flex items-baseline gap-3">
-          <span class="text-4xl font-extrabold tracking-tight">{{ readiness.total_score }}%</span>
-          <span class="text-xs text-indigo-200">computed from your recorded activity</span>
+          <span class="text-4xl font-extrabold tracking-tight text-[#B7F34A]">{{ readiness.total_score }}%</span>
+          <span class="text-xs text-slate-400">computed from your recorded activity</span>
         </div>
       </div>
-      <a href="{% url 'analytics:overview' %}" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition">
+      <a href="{% url 'analytics:overview' %}" class="inline-flex items-center gap-2 rounded-xl bg-[#B7F34A] px-4 py-2 text-xs font-semibold text-[#0B0F14] hover:bg-lime-300 transition">
         View Full Analytics
         <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
       </a>
     </div>
 
-    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5 text-xs">
-      <div class="rounded-xl bg-white/10 p-3">
-        <p class="text-indigo-200">DSA (30%)</p>
-        <p class="mt-1 text-base font-bold">{{ readiness.dsa_score }}%</p>
+    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-6 text-xs">
+      <div class="rounded-xl border border-slate-800 bg-[#0B0F14]/70 p-3">
+        <p class="text-slate-400">DSA (25%)</p>
+        <p class="mt-1 text-base font-bold text-slate-100">{{ readiness.dsa_score }}%</p>
       </div>
-      <div class="rounded-xl bg-white/10 p-3">
-        <p class="text-indigo-200">Subjects (25%)</p>
-        <p class="mt-1 text-base font-bold">{{ readiness.subjects_score }}%</p>
+      <div class="rounded-xl border border-slate-800 bg-[#0B0F14]/70 p-3">
+        <p class="text-slate-400">SQL (10%)</p>
+        <p class="mt-1 text-base font-bold text-slate-100">{{ readiness.sql_score }}%</p>
       </div>
-      <div class="rounded-xl bg-white/10 p-3">
-        <p class="text-indigo-200">Aptitude (15%)</p>
-        <p class="mt-1 text-base font-bold">{{ readiness.aptitude_score }}%</p>
+      <div class="rounded-xl border border-slate-800 bg-[#0B0F14]/70 p-3">
+        <p class="text-slate-400">Subjects (25%)</p>
+        <p class="mt-1 text-base font-bold text-slate-100">{{ readiness.subjects_score }}%</p>
       </div>
-      <div class="rounded-xl bg-white/10 p-3">
-        <p class="text-indigo-200">Mocks & CV (15%)</p>
-        <p class="mt-1 text-base font-bold">{{ readiness.interview_resume_score }}%</p>
+      <div class="rounded-xl border border-slate-800 bg-[#0B0F14]/70 p-3">
+        <p class="text-slate-400">Aptitude (15%)</p>
+        <p class="mt-1 text-base font-bold text-slate-100">{{ readiness.aptitude_score }}%</p>
       </div>
-      <div class="rounded-xl bg-white/10 p-3 col-span-2 sm:col-span-1">
-        <p class="text-indigo-200">Goals (15%)</p>
-        <p class="mt-1 text-base font-bold">{{ readiness.consistency_goals_score }}%</p>
+      <div class="rounded-xl border border-slate-800 bg-[#0B0F14]/70 p-3">
+        <p class="text-slate-400">Mocks &amp; CV (15%)</p>
+        <p class="mt-1 text-base font-bold text-slate-100">{{ readiness.interview_resume_score }}%</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-[#0B0F14]/70 p-3">
+        <p class="text-slate-400">Goals (10%)</p>
+        <p class="mt-1 text-base font-bold text-slate-100">{{ readiness.consistency_goals_score }}%</p>
       </div>
     </div>
   </div>
 
   <!-- Streak & Weekly Study Hours -->
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-    <div class="card-hover flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <div class="card-hover flex items-center justify-between rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
       <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Preparation Streak</p>
-        <p class="mt-1 text-2xl font-extrabold text-slate-900">{{ streak_days }} <span class="text-sm font-medium text-slate-500">day{{ streak_days|pluralize }}</span></p>
+        <p class="mt-1 text-2xl font-extrabold text-slate-100">{{ streak_days }} <span class="text-sm font-medium text-slate-500">day{{ streak_days|pluralize }}</span></p>
         <p class="mt-0.5 text-[11px] text-slate-500">Keep daily momentum going</p>
       </div>
       <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
@@ -61,97 +69,106 @@
       </div>
     </div>
 
-    <div class="card-hover flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <div class="card-hover flex items-center justify-between rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
       <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Weekly Study Hours</p>
-        <p class="mt-1 text-2xl font-extrabold text-slate-900">{{ readiness.weekly_hours }} <span class="text-sm font-medium text-slate-500">/ {{ readiness.weekly_target_hours }}h</span></p>
+        <p class="mt-1 text-2xl font-extrabold text-slate-100">{{ readiness.weekly_hours }} <span class="text-sm font-medium text-slate-500">/ {{ readiness.weekly_target_hours }}h</span></p>
         <p class="mt-0.5 text-[11px] text-slate-500">Completed this week</p>
       </div>
-      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B7F34A]/10 text-[#B7F34A]">
         <i data-lucide="clock" class="h-6 w-6"></i>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 5 KPI Cards -->
-<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-  <a href="{% url 'preparation:problem_list' %}" class="card-hover rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+<!-- 6 KPI Cards -->
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+  <a href="{% url 'preparation:problem_list' %}" class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500">DSA Solved</span>
-      <span class="rounded-lg bg-indigo-50 p-1.5 text-indigo-600"><i data-lucide="code-2" class="h-4 w-4"></i></span>
+      <span class="text-xs font-semibold text-slate-400">DSA Solved</span>
+      <span class="rounded-lg bg-[#B7F34A]/10 p-1.5 text-[#B7F34A]"><i data-lucide="code-2" class="h-4 w-4"></i></span>
     </div>
-    <p class="mt-3 text-2xl font-bold text-slate-900">{{ dsa_solved_count }}</p>
+    <p class="mt-3 text-2xl font-bold text-slate-100">{{ dsa_solved_count }}</p>
     <p class="mt-1 text-[11px] text-slate-400">Problems completed</p>
   </a>
 
-  <a href="{% url 'preparation:subject_list' %}" class="card-hover rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <a href="{% url 'preparation:sql_list' %}" class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500">Core Subjects</span>
-      <span class="rounded-lg bg-violet-50 p-1.5 text-violet-600"><i data-lucide="cpu" class="h-4 w-4"></i></span>
+      <span class="text-xs font-semibold text-slate-400">SQL Prep</span>
+      <span class="rounded-lg bg-[#B7F34A]/10 p-1.5 text-[#B7F34A]"><i data-lucide="database" class="h-4 w-4"></i></span>
     </div>
-    <p class="mt-3 text-2xl font-bold text-slate-900">{{ subject_completion_pct }}%</p>
+    <p class="mt-3 text-2xl font-bold text-slate-100">{{ sql_solved_count }}<span class="text-sm font-medium text-slate-500">/{{ sql_total_count }}</span></p>
+    <p class="mt-1 text-[11px] text-slate-400">SQL queries solved</p>
+  </a>
+
+  <a href="{% url 'preparation:subject_list' %}" class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-semibold text-slate-400">Core Subjects</span>
+      <span class="rounded-lg bg-violet-500/10 p-1.5 text-violet-400"><i data-lucide="cpu" class="h-4 w-4"></i></span>
+    </div>
+    <p class="mt-3 text-2xl font-bold text-slate-100">{{ subject_completion_pct }}%</p>
     <p class="mt-1 text-[11px] text-slate-400">Topics mastered</p>
   </a>
 
-  <a href="{% url 'preparation:aptitude_list' %}" class="card-hover rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <a href="{% url 'preparation:aptitude_list' %}" class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500">Aptitude</span>
-      <span class="rounded-lg bg-sky-50 p-1.5 text-sky-600"><i data-lucide="brain" class="h-4 w-4"></i></span>
+      <span class="text-xs font-semibold text-slate-400">Aptitude</span>
+      <span class="rounded-lg bg-sky-500/10 p-1.5 text-sky-400"><i data-lucide="brain" class="h-4 w-4"></i></span>
     </div>
-    <p class="mt-3 text-2xl font-bold text-slate-900">{{ apt_avg_accuracy }}%</p>
+    <p class="mt-3 text-2xl font-bold text-slate-100">{{ apt_avg_accuracy }}%</p>
     <p class="mt-1 text-[11px] text-slate-400">Across {{ apt_tests_count }} test{{ apt_tests_count|pluralize }}</p>
   </a>
 
-  <a href="{% url 'companies:application_list' %}" class="card-hover rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <a href="{% url 'companies:application_list' %}" class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500">Active Apps</span>
-      <span class="rounded-lg bg-emerald-50 p-1.5 text-emerald-600"><i data-lucide="briefcase" class="h-4 w-4"></i></span>
+      <span class="text-xs font-semibold text-slate-400">Active Apps</span>
+      <span class="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-400"><i data-lucide="briefcase" class="h-4 w-4"></i></span>
     </div>
-    <p class="mt-3 text-2xl font-bold text-slate-900">{{ active_apps_count }}</p>
+    <p class="mt-3 text-2xl font-bold text-slate-100">{{ active_apps_count }}</p>
     <p class="mt-1 text-[11px] text-slate-400">In pipeline</p>
   </a>
 
-  <a href="{% url 'interviews:mock_list' %}" class="card-hover rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <a href="{% url 'interviews:mock_list' %}" class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500">Mock Interviews</span>
-      <span class="rounded-lg bg-rose-50 p-1.5 text-rose-600"><i data-lucide="mic" class="h-4 w-4"></i></span>
+      <span class="text-xs font-semibold text-slate-400">Mock Interviews</span>
+      <span class="rounded-lg bg-rose-500/10 p-1.5 text-rose-400"><i data-lucide="mic" class="h-4 w-4"></i></span>
     </div>
-    <p class="mt-3 text-2xl font-bold text-slate-900">{{ mock_interviews_count }}</p>
+    <p class="mt-3 text-2xl font-bold text-slate-100">{{ mock_interviews_count }}</p>
     <p class="mt-1 text-[11px] text-slate-400">Sessions logged</p>
   </a>
 </div>
 
 <!-- Charts Grid -->
 <div class="mb-6 grid gap-6 lg:grid-cols-2">
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">Weekly Preparation Activity</h2>
+      <h2 class="text-sm font-bold text-slate-100">Weekly Preparation Activity</h2>
       <span class="text-[11px] font-medium text-slate-400">Last 7 days</span>
     </div>
     <div class="h-60"><canvas id="weeklyChart"></canvas></div>
   </div>
 
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">Subject-Wise Progress (%)</h2>
-      <a href="{% url 'preparation:subject_list' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Update</a>
+      <h2 class="text-sm font-bold text-slate-100">Subject-Wise Progress (%)</h2>
+      <a href="{% url 'preparation:subject_list' %}" class="text-xs font-semibold text-[#B7F34A] hover:text-[#B7F34A]">Update</a>
     </div>
     <div class="h-60"><canvas id="subjectChart"></canvas></div>
   </div>
 
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">DSA Difficulty Distribution</h2>
+      <h2 class="text-sm font-bold text-slate-100">DSA Difficulty Distribution</h2>
       <span class="text-[11px] font-medium text-slate-400">Solved problems</span>
     </div>
     <div class="h-56"><canvas id="difficultyChart"></canvas></div>
   </div>
 
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">Application Status Distribution</h2>
-      <a href="{% url 'companies:application_list' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Kanban Board</a>
+      <h2 class="text-sm font-bold text-slate-100">Application Status Distribution</h2>
+      <a href="{% url 'companies:application_list' %}" class="text-xs font-semibold text-[#B7F34A] hover:text-[#B7F34A]">Kanban Board</a>
     </div>
     <div class="h-56"><canvas id="applicationChart"></canvas></div>
   </div>
@@ -160,23 +177,23 @@
 <!-- Bottom Operational Widgets -->
 <div class="grid gap-6 lg:grid-cols-3">
   <!-- Today's Study Tasks -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">Today's Study Tasks</h2>
-      <a href="{% url 'planner:planner' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Planner</a>
+      <h2 class="text-sm font-bold text-slate-100">Today's Study Tasks</h2>
+      <a href="{% url 'planner:planner' %}" class="text-xs font-semibold text-[#B7F34A] hover:text-[#B7F34A]">Planner</a>
     </div>
     <div class="space-y-2.5">
       {% for task in todays_tasks %}
-      <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+      <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800/70 bg-[#0B0F14]/70 px-3.5 py-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <form method="post" action="{% url 'planner:task_toggle' task.pk %}">
             {% csrf_token %}
-            <button type="submit" class="flex h-5 w-5 items-center justify-center rounded-md border {% if task.is_completed %}border-emerald-500 bg-emerald-500 text-white{% else %}border-slate-300 bg-white hover:border-indigo-500{% endif %}">
+            <button type="submit" class="flex h-5 w-5 items-center justify-center rounded-md border {% if task.is_completed %}border-emerald-500 bg-emerald-500 text-white{% else %}border-slate-300 bg-[#111820] hover:border-indigo-500{% endif %}">
               {% if task.is_completed %}<i data-lucide="check" class="h-3 w-3"></i>{% endif %}
             </button>
           </form>
           <div class="min-w-0">
-            <p class="truncate text-xs font-semibold {% if task.is_completed %}line-through text-slate-400{% else %}text-slate-800{% endif %}">{{ task.title }}</p>
+            <p class="truncate text-xs font-semibold {% if task.is_completed %}line-through text-slate-400{% else %}text-slate-200{% endif %}">{{ task.title }}</p>
             <p class="text-[11px] text-slate-400">{{ task.get_category_display }} · {{ task.duration_minutes }}m</p>
           </div>
         </div>
@@ -188,16 +205,16 @@
   </div>
 
   <!-- Upcoming Deadlines -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">Upcoming Deadlines</h2>
-      <a href="{% url 'companies:application_list' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">All Apps</a>
+      <h2 class="text-sm font-bold text-slate-100">Upcoming Deadlines</h2>
+      <a href="{% url 'companies:application_list' %}" class="text-xs font-semibold text-[#B7F34A] hover:text-[#B7F34A]">All Apps</a>
     </div>
     <div class="space-y-2.5">
       {% for app in upcoming_deadlines %}
-      <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+      <div class="flex items-center justify-between rounded-xl border border-slate-800/70 bg-[#0B0F14]/70 px-3.5 py-2.5">
         <div class="min-w-0">
-          <p class="truncate text-xs font-bold text-slate-800">{{ app.company.name }}</p>
+          <p class="truncate text-xs font-bold text-slate-200">{{ app.company.name }}</p>
           <p class="truncate text-[11px] text-slate-500">{{ app.company.job_role }}</p>
         </div>
         <span class="shrink-0 rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
@@ -211,19 +228,19 @@
   </div>
 
   <!-- Recent Activity & Notices -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">Recent Activity</h2>
-      <a href="{% url 'resources:student_resources' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Notices</a>
+      <h2 class="text-sm font-bold text-slate-100">Recent Activity</h2>
+      <a href="{% url 'resources:student_resources' %}" class="text-xs font-semibold text-[#B7F34A] hover:text-[#B7F34A]">Notices</a>
     </div>
     <div class="space-y-3">
       {% for act in recent_activities %}
       <div class="flex items-start gap-3">
-        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-{{ act.color }}-50 text-{{ act.color }}-600">
+        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#B7F34A]/10 text-[#B7F34A]">
           <i data-lucide="{{ act.icon }}" class="h-3.5 w-3.5"></i>
         </div>
         <div class="min-w-0">
-          <p class="truncate text-xs font-semibold text-slate-800">{{ act.title }}</p>
+          <p class="truncate text-xs font-semibold text-slate-200">{{ act.title }}</p>
           <p class="text-[11px] text-slate-400">{{ act.meta }}</p>
         </div>
       </div>
@@ -231,6 +248,66 @@
       <p class="py-6 text-center text-xs text-slate-400">Start logging problems or tests to see activity here.</p>
       {% endfor %}
     </div>
+  </div>
+</div>
+
+<!-- Weak Topics, Upcoming Interviews & Suggestions -->
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-slate-100">Upcoming Interviews</h2>
+      <a href="{% url 'companies:application_list' %}" class="text-xs font-semibold text-[#B7F34A] hover:underline">Pipeline</a>
+    </div>
+    <div class="space-y-2.5">
+      {% for rnd in upcoming_interviews %}
+      <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0B0F14] px-3 py-2.5">
+        <div class="min-w-0">
+          <p class="truncate text-xs font-semibold text-slate-100">{{ rnd.application.company.name }}</p>
+          <p class="text-[11px] text-slate-400">{{ rnd.get_round_type_display }}</p>
+        </div>
+        <span class="rounded-lg bg-[#B7F34A]/15 px-2.5 py-1 text-[11px] font-semibold text-[#B7F34A]">
+          {{ rnd.round_date|date:"M d" }}
+        </span>
+      </div>
+      {% empty %}
+      <p class="py-6 text-center text-xs text-slate-400">No upcoming interview rounds scheduled.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-slate-100">Weak Topics to Revise</h2>
+      <a href="{% url 'preparation:weak_topics' %}" class="text-xs font-semibold text-[#B7F34A] hover:underline">Revision Hub</a>
+    </div>
+    <div class="space-y-2.5">
+      {% for sp in weak_topics %}
+      <div class="flex items-center justify-between rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
+        <div class="min-w-0">
+          <p class="truncate text-xs font-semibold text-slate-100">{{ sp.topic.name }}</p>
+          <p class="text-[11px] text-slate-400">{{ sp.topic.get_parent_subject_display }}</p>
+        </div>
+        <span class="text-xs font-semibold text-amber-400">{{ sp.confidence_rating }}/5</span>
+      </div>
+      {% empty %}
+      <p class="py-6 text-center text-xs text-slate-400">No weak topics flagged right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <div class="mb-4 flex items-center gap-2">
+      <i data-lucide="lightbulb" class="h-4 w-4 text-[#B7F34A]"></i>
+      <h2 class="text-sm font-bold text-slate-100">Recommended Next Steps</h2>
+    </div>
+    <ul class="space-y-2.5">
+      {% for tip in suggestions %}
+      <li class="flex items-start gap-2.5 rounded-xl bg-[#0B0F14] px-3 py-2.5 text-xs text-slate-300">
+        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B7F34A]"></span>
+        <span>{{ tip }}</span>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </div>
 {% endblock %}

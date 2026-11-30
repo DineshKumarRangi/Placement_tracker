@@ -29,6 +29,20 @@ def mock_list_view(request):
         form = MockInterviewForm()
 
     avg_rating = mocks.aggregate(avg=Avg('self_rating'))['avg']
+    avg_score = mocks.aggregate(avg=Avg('performance_score'))['avg']
+    tech_avg = mocks.filter(
+        interview_type__in=[
+            MockInterview.TYPE_TECHNICAL,
+            MockInterview.TYPE_DSA,
+            MockInterview.TYPE_SYSTEM_DESIGN,
+            MockInterview.TYPE_CORE_CS,
+        ]
+    ).aggregate(avg=Avg('performance_score'))['avg']
+    hr_avg = mocks.filter(
+        interview_type__in=[MockInterview.TYPE_HR, MockInterview.TYPE_MANAGERIAL]
+    ).aggregate(avg=Avg('performance_score'))['avg']
+    passed_count = mocks.filter(outcome=MockInterview.OUTCOME_PASSED).count()
+
     return render(
         request,
         'interviews/mock_list.html',
@@ -37,6 +51,10 @@ def mock_list_view(request):
             'form': form,
             'total_mocks': mocks.count(),
             'avg_rating': round(float(avg_rating or 0), 1),
+            'avg_score': round(float(avg_score or 0), 1),
+            'tech_avg': round(float(tech_avg or 0), 1),
+            'hr_avg': round(float(hr_avg or 0), 1),
+            'passed_count': passed_count,
         },
     )
 

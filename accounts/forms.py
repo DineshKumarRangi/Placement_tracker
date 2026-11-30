@@ -1,15 +1,19 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 
-from accounts.models import Goal, StudentProfile, User
+from accounts.models import Goal, Project, StudentProfile, User
 
 INPUT_CLS = (
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm '
-    'text-slate-900 placeholder-slate-400 shadow-xs transition '
-    'focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20'
+    'w-full rounded-xl border border-slate-700/60 bg-[#0B0F14] px-3.5 py-2.5 text-sm '
+    'text-slate-100 placeholder-slate-500 transition '
+    'focus:border-[#B7F34A] focus:outline-none focus:ring-2 focus:ring-[#B7F34A]/15'
 )
-TEXTAREA_CLS = INPUT_CLS + ' min-h-[88px]'
-SELECT_CLS = INPUT_CLS
+SELECT_CLS = (
+    'w-full rounded-xl border border-slate-700/60 bg-[#0B0F14] px-3.5 py-2.5 text-sm '
+    'text-slate-100 transition '
+    'focus:border-[#B7F34A] focus:outline-none focus:ring-2 focus:ring-[#B7F34A]/15'
+)
+TEXTAREA_CLS = INPUT_CLS + ' min-h-[88px] resize-y'
 
 
 class StudentRegistrationForm(UserCreationForm):
@@ -146,6 +150,21 @@ class GoalForm(forms.ModelForm):
             'priority': forms.Select(attrs={'class': SELECT_CLS}),
             'completion_percentage': forms.NumberInput(attrs={'class': INPUT_CLS, 'min': '0', 'max': '100'}),
             'is_completed': forms.CheckboxInput(
-                attrs={'class': 'h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500'}
+                attrs={'class': 'h-4 w-4 rounded border-slate-600 bg-[#0B0F14] text-[#B7F34A] focus:ring-[#B7F34A]/20'}
             ),
+        }
+
+
+class ProjectForm(forms.ModelForm):
+    """Form for creating and editing student portfolio projects."""
+
+    class Meta:
+        model = Project
+        fields = ['title', 'tech_stack', 'description', 'github_url', 'live_url']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': INPUT_CLS, 'placeholder': 'e.g. PrepTrack SaaS Platform'}),
+            'tech_stack': forms.TextInput(attrs={'class': INPUT_CLS, 'placeholder': 'Python, Django, SQLite, Tailwind CSS'}),
+            'description': forms.Textarea(attrs={'class': TEXTAREA_CLS, 'rows': 3, 'placeholder': 'Key features, architecture, and impact...'}),
+            'github_url': forms.URLInput(attrs={'class': INPUT_CLS, 'placeholder': 'https://github.com/username/repo'}),
+            'live_url': forms.URLInput(attrs={'class': INPUT_CLS, 'placeholder': 'https://yourproject.com'}),
         }

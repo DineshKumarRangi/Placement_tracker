@@ -73,3 +73,31 @@ class StudyTask(TimeStampedModel):
 
     def __str__(self):
         return f"{self.title} ({self.task_date})"
+
+
+class StudySession(TimeStampedModel):
+    """Focused study session with start/end time and topic tracking."""
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='study_sessions',
+    )
+    subject = models.CharField(max_length=100)
+    topic = models.CharField(max_length=200)
+    session_date = models.DateField(default=timezone.localdate)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+    duration_minutes = models.PositiveIntegerField(
+        default=45,
+        validators=[MinValueValidator(5), MaxValueValidator(720)],
+    )
+    notes = models.TextField(blank=True)
+    is_completed = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-session_date', '-created_at']
+        indexes = [models.Index(fields=['student', 'session_date'])]
+
+    def __str__(self):
+        return f"{self.subject}: {self.topic} ({self.duration_minutes}m)"

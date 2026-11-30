@@ -41,3 +41,4 @@ class CompaniesTests(TestCase):
             },
         )
         self.assertEqual(app.rounds.count(), 1)
+        self.assertTrue(app.stage_history.filter(to_stage=Application.STATUS_OA).exists())

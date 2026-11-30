@@ -34,6 +34,13 @@ class DashboardTests(TestCase):
             duration_minutes=120,
             is_completed=True,
         )
+        StudyTask.objects.create(
+            student=self.student,
+            title='Study DSA',
+            task_date=today,
+            duration_minutes=120,
+            is_completed=True,
+        )
         streak = calculate_study_streak(self.student)
         self.assertEqual(streak, 2)
 

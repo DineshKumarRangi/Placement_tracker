@@ -88,8 +88,43 @@ class StudentProfile(TimeStampedModel):
     def target_companies_list(self):
         return [c.strip() for c in self.target_companies.split(',') if c.strip()]
 
+    @property
+    def completion_percentage(self):
+        fields = [
+            bool(self.user.first_name and self.user.last_name),
+            bool(self.college),
+            bool(self.branch),
+            bool(self.graduation_year),
+            self.cgpa is not None,
+            bool(self.technical_skills.strip()),
+            bool(self.target_job_roles.strip()),
+            bool(self.target_companies.strip()),
+        ]
+        return int(round((sum(1 for f in fields if f) / len(fields)) * 100))
+
     def __str__(self):
         return f"Profile: {self.user.display_name}"
+
+
+class Project(TimeStampedModel):
+    """Student project portfolio entry for placement readiness."""
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='projects',
+    )
+    title = models.CharField(max_length=200)
+    tech_stack = models.CharField(max_length=250, blank=True, help_text='e.g. Python, Django, PostgreSQL, Tailwind')
+    description = models.TextField(blank=True)
+    github_url = models.URLField(max_length=500, blank=True)
+    live_url = models.URLField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.student.username})"
 
 
 class Goal(TimeStampedModel):

@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
-from preparation.models import AptitudeCategory, AptitudeLog, Problem, SubjectProgress, Topic
+from preparation.models import AptitudeCategory, AptitudeLog, Problem, RevisionRecord, SQLQuestion, SubjectProgress, Topic
 
 
 class PreparationTests(TestCase):
@@ -49,3 +49,35 @@ class PreparationTests(TestCase):
         res = self.client.get(reverse('preparation:problem_list') + '?sort=title')
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Alpha')
+
+    def test_sql_question_and_revision_crud(self):
+        self.client.login(username='prep_stud', password='Password123!')
+        res = self.client.post(
+            reverse('preparation:sql_list'),
+            {
+                'title': 'Second Highest Salary',
+                'topic': SQLQuestion.TOPIC_SUBQUERIES,
+                'difficulty': Problem.DIFFICULTY_MEDIUM,
+                'status': Problem.STATUS_SOLVED,
+                'query_notes': 'SELECT MAX(salary)...',
+            },
+        )
+        self.assertEqual(res.status_code, 302)
+        sq = SQLQuestion.objects.get(student=self.student, title='Second Highest Salary')
+        self.assertIsNotNone(sq.date_solved)
+
+        self.client.post(reverse('preparation:sql_toggle_revision', args=[sq.pk]))
+        sq.refresh_from_db()
+        self.assertTrue(sq.needs_revision)
+
+        res = self.client.post(
+            reverse('preparation:weak_topics'),
+            {
+                'item_type': RevisionRecord.ITEM_SQL,
+                'title': 'Window Functions',
+                'revised_at': '2026-11-30',
+                'notes': 'Reviewed DENSE_RANK',
+            },
+        )
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(RevisionRecord.objects.filter(student=self.student).count(), 1)

@@ -1,18 +1,31 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-950">
+<html lang="en" class="h-full bg-[#0B0F14]">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}PrepTrack{% endblock %} · Smart Placement Preparation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            lime: { 400: '#B7F34A', 500: '#a3e635', 300: '#d9f99d' },
+            dark: { 900: '#0B0F14', 800: '#111820', 700: '#1a2332' }
+          }
+        }
+      }
+    }
+  </script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}" />
 </head>
-<body class="min-h-full bg-slate-50 text-slate-900 antialiased">
+<body class="min-h-full bg-[#0B0F14] text-slate-100 antialiased">
   {% block content %}{% endblock %}
   <script src="{% static 'js/app.js' %}"></script>
 </body>

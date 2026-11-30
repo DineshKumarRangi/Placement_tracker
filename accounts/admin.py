@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from accounts.models import Goal, StudentProfile, User
+from accounts.models import Goal, Project, StudentProfile, User
 
 
 @admin.register(User)
@@ -23,3 +23,9 @@ class GoalAdmin(admin.ModelAdmin):
     list_display = ('title', 'student', 'priority', 'completion_percentage', 'is_completed', 'deadline')
     list_filter = ('priority', 'is_completed')
     search_fields = ('title', 'student__username')
+
+
+@admin.register(Project)
+class ProjectAdmin(admin.ModelAdmin):
+    list_display = ('title', 'student', 'tech_stack', 'github_url', 'created_at')
+    search_fields = ('title', 'student__username', 'tech_stack')

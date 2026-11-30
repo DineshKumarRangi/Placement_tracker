@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Edit Project{% endblock %}
+{% block page_title %}Edit Project{% endblock %}
+
+{% block breadcrumbs %}
+  {% include 'partials/_breadcrumbs.html' with section='Projects' current=project.title %}
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl card-dark p-6">
+  <h2 class="text-base font-semibold text-slate-100 mb-4">Edit "{{ project.title }}"</h2>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+    <div>
+      <label class="block text-xs font-medium text-slate-400 mb-1">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}
+      <p class="mt-1 text-xs text-rose-400">{{ field.errors.0 }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="rounded-xl bg-[#B7F34A] px-5 py-2.5 text-sm font-semibold text-[#0B0F14] hover:bg-lime-300 transition">Save Changes</button>
+      <a href="{% url 'accounts:projects' %}" class="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

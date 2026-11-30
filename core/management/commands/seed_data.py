@@ -3,15 +3,17 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from accounts.models import Goal, StudentProfile, User
-from companies.models import Application, Company, InterviewRound
-from interviews.models import MockInterview
-from planner.models import StudyTask
+from accounts.models import Goal, Project, StudentProfile, User
+from companies.models import Application, ApplicationStageHistory, Company, InterviewRound
+from interviews.models import MockInterview, Resume, ResumeChecklist
+from planner.models import StudySession, StudyTask
 from preparation.models import (
     AptitudeCategory,
     AptitudeLog,
     CuratedProblem,
     Problem,
+    RevisionRecord,
+    SQLQuestion,
     SubjectProgress,
     Topic,
 )
@@ -264,7 +266,7 @@ class Command(BaseCommand):
             app1 = Application.objects.create(
                 student=student1,
                 company=comp1,
-                status=Application.STATUS_SHORTLISTED,
+                status=Application.STATUS_OA,
                 applied_date=today - timedelta(days=2),
                 notes='Cleared resume screening.',
             )
@@ -319,6 +321,77 @@ class Command(BaseCommand):
                 duration_minutes=120,
                 priority=StudyTask.PRIORITY_MEDIUM,
                 is_completed=False,
+            )
+
+        # SQL Questions seed data
+        if not SQLQuestion.objects.filter(student=student1).exists():
+            sql_data = [
+                ('Find Second Highest Salary', 'https://leetcode.com/problems/second-highest-salary/', SQLQuestion.TOPIC_SUBQUERIES, Problem.DIFFICULTY_MEDIUM, Problem.STATUS_SOLVED),
+                ('Rank Scores', 'https://leetcode.com/problems/rank-scores/', SQLQuestion.TOPIC_WINDOW, Problem.DIFFICULTY_MEDIUM, Problem.STATUS_SOLVED),
+                ('Department Highest Salary', 'https://leetcode.com/problems/department-highest-salary/', SQLQuestion.TOPIC_JOINS, Problem.DIFFICULTY_MEDIUM, Problem.STATUS_ATTEMPTED),
+                ('Consecutive Numbers', 'https://leetcode.com/problems/consecutive-numbers/', SQLQuestion.TOPIC_CTE, Problem.DIFFICULTY_MEDIUM, Problem.STATUS_TODO),
+            ]
+            for title, url, topic, diff, status in sql_data:
+                SQLQuestion.objects.create(
+                    student=student1, title=title, url=url, topic=topic,
+                    difficulty=diff, status=status,
+                    date_solved=today - timedelta(days=1) if status == Problem.STATUS_SOLVED else None,
+                )
+
+        # Project Portfolio seed data
+        if not Project.objects.filter(student=student1).exists():
+            Project.objects.create(
+                student=student1,
+                title='PrepTrack – Placement Management Platform',
+                tech_stack='Python, Django, SQLite, Tailwind CSS, Chart.js',
+                description='A full-stack Django web application for managing placement preparation.',
+                github_url='https://github.com/example/preptrack',
+            )
+            Project.objects.create(
+                student=student1,
+                title='URL Shortener API',
+                tech_stack='Python, FastAPI, Redis, PostgreSQL',
+                description='A high-performance URL shortener with analytics and rate limiting.',
+                github_url='https://github.com/example/url-shortener',
+            )
+
+        # Study Sessions seed data
+        if not StudySession.objects.filter(student=student1).exists():
+            StudySession.objects.create(
+                student=student1, subject='DSA', topic='Dynamic Programming - Knapsack',
+                session_date=today, duration_minutes=90, is_completed=True,
+            )
+            StudySession.objects.create(
+                student=student1, subject='Core CS', topic='OS Process Scheduling',
+                session_date=today - timedelta(days=1), duration_minutes=60, is_completed=True,
+            )
+
+        # Mock interview with new fields
+        if MockInterview.objects.filter(student=student1).exists():
+            mi = MockInterview.objects.filter(student=student1).first()
+            if not mi.performance_score:
+                mi.performance_score = 72
+                mi.outcome = MockInterview.OUTCOME_PASSED
+                mi.strengths = 'Clear problem articulation, good time complexity analysis'
+                mi.weaknesses = 'Edge case handling could improve'
+                mi.save()
+
+        # Resume seed data
+        if not Resume.objects.filter(student=student1).exists():
+            resume = Resume.objects.create(
+                student=student1,
+                version_name='SWE Internship Resume v2',
+                version_number=2,
+                file='resumes/sample_resume.pdf',
+                is_active=True,
+                notes='Updated with PrepTrack project',
+            )
+            ResumeChecklist.objects.create(
+                resume=resume,
+                contact_ready=True, education_ready=True, skills_ready=True,
+                project_docs_ready=True, internship_ready=False,
+                certifications_ready=False, achievements_ready=True,
+                github_ready=True, linkedin_ready=True,
             )
 
         self.stdout.write(self.style.SUCCESS('PrepTrack seed data populated successfully!'))

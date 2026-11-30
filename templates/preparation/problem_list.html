@@ -6,11 +6,11 @@
 {% block content %}
 <!-- Top Stats -->
 <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
     <p class="text-xs font-semibold text-slate-500">Total Solved</p>
-    <p class="mt-1.5 text-2xl font-bold text-slate-900">{{ solved_count }} <span class="text-xs font-medium text-slate-400">/ {{ total_count }}</span></p>
+    <p class="mt-1.5 text-2xl font-bold text-slate-100">{{ solved_count }} <span class="text-xs font-medium text-slate-400">/ {{ total_count }}</span></p>
   </div>
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
     <p class="text-xs font-semibold text-slate-500">Difficulty Breakdown</p>
     <div class="mt-2 flex items-center gap-2 text-xs font-semibold">
       <span class="rounded-lg bg-emerald-50 px-2 py-0.5 text-emerald-700">E: {{ diff_stats.easy }}</span>
@@ -18,22 +18,22 @@
       <span class="rounded-lg bg-rose-50 px-2 py-0.5 text-rose-700">H: {{ diff_stats.hard }}</span>
     </div>
   </div>
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
     <p class="text-xs font-semibold text-slate-500">Needs Revision</p>
     <p class="mt-1.5 text-2xl font-bold text-amber-600">{{ revision_count }}</p>
   </div>
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
     <p class="text-xs font-semibold text-slate-500">Solved Today</p>
-    <p class="mt-1.5 text-2xl font-bold text-indigo-600">{{ solved_today_count }}</p>
+    <p class="mt-1.5 text-2xl font-bold text-[#B7F34A]">{{ solved_today_count }}</p>
   </div>
 </div>
 
 <div class="grid gap-6 lg:grid-cols-3">
   <!-- Left: Add Problem Form & Topic Progress -->
   <div class="space-y-6">
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-      <h2 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-        <i data-lucide="plus-circle" class="h-4 w-4 text-indigo-600"></i>
+    <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+      <h2 class="text-sm font-bold text-slate-100 mb-4 flex items-center gap-2">
+        <i data-lucide="plus-circle" class="h-4 w-4 text-[#B7F34A]"></i>
         Add Coding Problem
       </h2>
       <form method="post" class="space-y-3.5" data-loading>
@@ -44,69 +44,69 @@
         </div>
         {% endif %}
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Title *</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Title *</label>
           {{ form.title }}
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Problem URL *</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Problem URL *</label>
           {{ form.url }}
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Platform</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Platform</label>
             {{ form.platform }}
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Topic</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Topic</label>
             {{ form.topic }}
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Difficulty</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Difficulty</label>
             {{ form.difficulty }}
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Status</label>
             {{ form.status }}
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Date Solved</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Date Solved</label>
             {{ form.date_solved }}
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Time (min)</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Time (min)</label>
             {{ form.time_taken_minutes }}
           </div>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Notes</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Notes</label>
           {{ form.notes }}
         </div>
-        <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-300">
           {{ form.needs_revision }}
           Flag for revision
         </label>
-        <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+        <button type="submit" class="w-full rounded-xl bg-[#B7F34A] text-[#0B0F14] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B7F34A] transition">
           Save Problem
         </button>
       </form>
     </div>
 
     {% if topic_progress %}
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-      <h3 class="text-sm font-bold text-slate-900 mb-3">Topic Progress</h3>
+    <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+      <h3 class="text-sm font-bold text-slate-100 mb-3">Topic Progress</h3>
       <div class="space-y-3">
         {% for tp in topic_progress %}
         <div>
           <div class="flex justify-between text-xs font-medium mb-1">
-            <span class="text-slate-700">{{ tp.topic.name }}</span>
+            <span class="text-slate-300">{{ tp.topic.name }}</span>
             <span class="text-slate-500">{{ tp.solved }}/{{ tp.total }} ({{ tp.pct }}%)</span>
           </div>
-          <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full bg-indigo-600" style="width: {{ tp.pct }}%"></div>
+          <div class="h-1.5 w-full rounded-full bg-slate-800/80 overflow-hidden">
+            <div class="h-full rounded-full bg-[#B7F34A] text-[#0B0F14]" style="width: {{ tp.pct }}%"></div>
           </div>
         </div>
         {% endfor %}
@@ -118,28 +118,28 @@
   <!-- Right: Filters, Problem Table & Curated Set -->
   <div class="lg:col-span-2 space-y-6">
     <!-- Filter & Sort Bar -->
-    <form method="get" class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+    <form method="get" class="rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
       <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
-        <input type="text" name="q" value="{{ filters.q }}" placeholder="Search title or notes..." class="sm:col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none" />
-        <select name="topic" class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Search title or notes..." class="sm:col-span-2 rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none" />
+        <select name="topic" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="">All Topics</option>
           {% for t in dsa_topics %}
           <option value="{{ t.id }}" {% if filters.topic == t.id|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>
           {% endfor %}
         </select>
-        <select name="difficulty" class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none">
+        <select name="difficulty" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="">Difficulty</option>
           {% for val, lbl in difficulty_choices %}
           <option value="{{ val }}" {% if filters.difficulty == val %}selected{% endif %}>{{ lbl }}</option>
           {% endfor %}
         </select>
-        <select name="status" class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none">
+        <select name="status" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="">Status</option>
           {% for val, lbl in status_choices %}
           <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ lbl }}</option>
           {% endfor %}
         </select>
-        <select name="sort" class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none">
+        <select name="sort" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="-updated_at" {% if sort_by == '-updated_at' %}selected{% endif %}>Recent</option>
           <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title A-Z</option>
           <option value="difficulty" {% if sort_by == 'difficulty' %}selected{% endif %}>Difficulty</option>
@@ -153,10 +153,10 @@
     </form>
 
     <!-- Problems Table -->
-    <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+    <div class="overflow-hidden rounded-2xl border border-slate-800 bg-[#111820] shadow-xs">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <thead class="border-b border-slate-800/70 bg-[#0B0F14]/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <tr>
               <th class="px-4 py-3">Problem</th>
               <th class="px-4 py-3">Topic</th>
@@ -165,12 +165,12 @@
               <th class="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="divide-y divide-slate-800/80">
             {% for p in problems %}
-            <tr class="hover:bg-slate-50/60 transition">
+            <tr class="hover:bg-[#0B0F14]/60 transition">
               <td class="px-4 py-3">
                 <div class="flex items-center gap-2">
-                  <a href="{{ p.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-900 hover:text-indigo-600 inline-flex items-center gap-1">
+                  <a href="{{ p.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-100 hover:text-[#B7F34A] inline-flex items-center gap-1">
                     {{ p.title }}
                     <i data-lucide="external-link" class="h-3 w-3 text-slate-400"></i>
                   </a>
@@ -180,21 +180,21 @@
                 </div>
                 <p class="text-[11px] text-slate-400">{{ p.get_platform_display }}{% if p.time_taken_minutes %} · {{ p.time_taken_minutes }}m{% endif %}</p>
               </td>
-              <td class="px-4 py-3 text-slate-600">{{ p.topic.name|default:'—' }}</td>
+              <td class="px-4 py-3 text-slate-400">{{ p.topic.name|default:'—' }}</td>
               <td class="px-4 py-3">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold
-                  {% if p.difficulty == 'easy' %}bg-emerald-50 text-emerald-700
-                  {% elif p.difficulty == 'medium' %}bg-amber-50 text-amber-700
-                  {% else %}bg-rose-50 text-rose-700{% endif %}">
+                  {% if p.difficulty == 'easy' %}bg-emerald-500/10 text-emerald-400
+                  {% elif p.difficulty == 'medium' %}bg-amber-500/10 text-amber-400
+                  {% else %}bg-rose-500/10 text-rose-400{% endif %}">
                   {{ p.get_difficulty_display }}
                 </span>
               </td>
               <td class="px-4 py-3">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold
-                  {% if p.status == 'solved' %}bg-indigo-50 text-indigo-700
-                  {% elif p.status == 'needs_revision' %}bg-amber-50 text-amber-700
+                  {% if p.status == 'solved' %}bg-[#B7F34A]/10 text-[#B7F34A]
+                  {% elif p.status == 'needs_revision' %}bg-amber-500/10 text-amber-400
                   {% elif p.status == 'attempted' %}bg-sky-50 text-sky-700
-                  {% else %}bg-slate-100 text-slate-600{% endif %}">
+                  {% else %}bg-slate-800/80 text-slate-400{% endif %}">
                   {{ p.get_status_display }}
                 </span>
               </td>
@@ -206,7 +206,7 @@
                       <i data-lucide="bookmark" class="h-3.5 w-3.5"></i>
                     </button>
                   </form>
-                  <a href="{% url 'preparation:problem_edit' p.pk %}" class="rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" title="Edit">
+                  <a href="{% url 'preparation:problem_edit' p.pk %}" class="rounded-lg p-1.5 text-slate-400 hover:bg-[#B7F34A]/10 hover:text-[#B7F34A]" title="Edit">
                     <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
                   </a>
                   <form method="post" action="{% url 'preparation:problem_delete' p.pk %}" onsubmit="return confirm('Delete this problem?');">
@@ -233,13 +233,13 @@
 
     <!-- Curated Problem Sets from Admin -->
     {% if curated_problems %}
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-      <h3 class="text-sm font-bold text-slate-900 mb-3">Recommended Curated Problems</h3>
+    <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+      <h3 class="text-sm font-bold text-slate-100 mb-3">Recommended Curated Problems</h3>
       <div class="grid gap-3 sm:grid-cols-2">
         {% for cp in curated_problems %}
-        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800/70 bg-[#0B0F14]/70 p-3">
           <div class="min-w-0">
-            <a href="{{ cp.url }}" target="_blank" rel="noopener" class="truncate block text-xs font-semibold text-slate-900 hover:text-indigo-600">{{ cp.title }}</a>
+            <a href="{{ cp.url }}" target="_blank" rel="noopener" class="truncate block text-xs font-semibold text-slate-100 hover:text-[#B7F34A]">{{ cp.title }}</a>
             <p class="text-[11px] text-slate-500">{{ cp.topic.name|default:'DSA' }} · {{ cp.get_difficulty_display }}</p>
           </div>
           {% if cp.url in existing_urls %}
@@ -247,7 +247,7 @@
           {% else %}
             <form method="post" action="{% url 'preparation:import_curated_problem' cp.pk %}">
               {% csrf_token %}
-              <button type="submit" class="shrink-0 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 transition">+ Track</button>
+              <button type="submit" class="shrink-0 rounded-lg bg-[#B7F34A] text-[#0B0F14] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#B7F34A] transition">+ Track</button>
             </form>
           {% endif %}
         </div>

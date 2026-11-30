@@ -12,7 +12,7 @@
   </div>
   <div class="flex flex-wrap gap-2">
     {% for wt in weak_topics %}
-    <span class="rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-amber-900 border border-amber-200">
+    <span class="rounded-lg bg-[#111820] px-2.5 py-1 text-xs font-medium text-amber-900 border border-amber-200">
       {{ wt.subject }}: {{ wt.topic.name }} ({{ wt.confidence }}/5)
     </span>
     {% endfor %}
@@ -22,50 +22,50 @@
 
 <div class="space-y-6">
   {% for subj in subjects_data %}
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-6 shadow-xs">
     <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
       <div>
-        <h2 class="text-base font-bold text-slate-900">{{ subj.label }}</h2>
+        <h2 class="text-base font-bold text-slate-100">{{ subj.label }}</h2>
         <p class="text-xs text-slate-500">{{ subj.done }} of {{ subj.total }} topics completed/revised</p>
       </div>
       <div class="flex items-center gap-3 w-full sm:w-56">
-        <div class="h-2 flex-1 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-2 flex-1 rounded-full bg-slate-800/80 overflow-hidden">
           <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" style="width: {{ subj.pct }}%"></div>
         </div>
-        <span class="text-xs font-bold text-indigo-600">{{ subj.pct }}%</span>
+        <span class="text-xs font-bold text-[#B7F34A]">{{ subj.pct }}%</span>
       </div>
     </div>
 
     {% if subj.rows %}
-    <div class="divide-y divide-slate-100">
+    <div class="divide-y divide-slate-800/80">
       {% for row in subj.rows %}
       <form method="post" action="{% url 'preparation:subject_update' row.topic.id %}" class="grid gap-3 py-3 sm:grid-cols-12 items-center">
         {% csrf_token %}
         <div class="sm:col-span-4">
-          <p class="text-xs font-semibold text-slate-900">{{ row.topic.name }}</p>
+          <p class="text-xs font-semibold text-slate-100">{{ row.topic.name }}</p>
           {% if row.topic.description %}
           <p class="text-[11px] text-slate-400">{{ row.topic.description }}</p>
           {% endif %}
         </div>
         <div class="sm:col-span-2">
-          <select name="status" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none">
+          <select name="status" class="w-full rounded-xl border border-slate-800 px-2.5 py-1.5 text-xs focus:border-[#B7F34A] focus:outline-none">
             {% for val, lbl in status_choices %}
             <option value="{{ val }}" {% if row.status == val %}selected{% endif %}>{{ lbl }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="sm:col-span-2">
-          <select name="confidence_rating" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none">
+          <select name="confidence_rating" class="w-full rounded-xl border border-slate-800 px-2.5 py-1.5 text-xs focus:border-[#B7F34A] focus:outline-none">
             {% for i in "12345" %}
             <option value="{{ i }}" {% if row.confidence|stringformat:'s' == i %}selected{% endif %}>Confidence: {{ i }}/5</option>
             {% endfor %}
           </select>
         </div>
         <div class="sm:col-span-3">
-          <input type="text" name="notes" value="{{ row.notes }}" placeholder="Personal notes..." class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+          <input type="text" name="notes" value="{{ row.notes }}" placeholder="Personal notes..." class="w-full rounded-xl border border-slate-800 px-2.5 py-1.5 text-xs focus:border-[#B7F34A] focus:outline-none" />
         </div>
         <div class="sm:col-span-1 text-right">
-          <button type="submit" class="w-full sm:w-auto rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-600 transition">Save</button>
+          <button type="submit" class="w-full sm:w-auto rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B7F34A] text-[#0B0F14] transition">Save</button>
         </div>
       </form>
       {% endfor %}

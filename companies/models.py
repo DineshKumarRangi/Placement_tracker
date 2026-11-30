@@ -8,6 +8,7 @@ class Company(TimeStampedModel):
     """Company placement drive or target company."""
 
     name = models.CharField(max_length=200)
+    logo_url = models.URLField(max_length=500, blank=True)
     job_role = models.CharField(max_length=200)
     package_ctc = models.CharField(
         max_length=100,
@@ -15,8 +16,12 @@ class Company(TimeStampedModel):
         help_text='e.g. 12 LPA or 18-22 LPA',
     )
     location = models.CharField(max_length=150, blank=True)
+    required_skills = models.CharField(max_length=300, blank=True, help_text='Comma-separated skills')
+    application_open_date = models.DateField(null=True, blank=True)
     application_deadline = models.DateField(null=True, blank=True)
     drive_date = models.DateField(null=True, blank=True)
+    min_cgpa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    max_backlogs = models.PositiveIntegerField(null=True, blank=True, default=0)
     eligibility_criteria = models.TextField(blank=True)
     description = models.TextField(blank=True)
     is_official_drive = models.BooleanField(
@@ -44,16 +49,23 @@ class Application(TimeStampedModel):
 
     STATUS_INTERESTED = 'interested'
     STATUS_APPLIED = 'applied'
-    STATUS_SHORTLISTED = 'shortlisted'
-    STATUS_IN_PROCESS = 'in_process'
-    STATUS_OFFERED = 'offered'
+    STATUS_OA = 'oa'
+    STATUS_TECHNICAL = 'technical'
+    STATUS_HR = 'hr'
+    STATUS_SELECTED = 'selected'
     STATUS_REJECTED = 'rejected'
+    # Legacy aliases preserved for compatibility
+    STATUS_SHORTLISTED = 'oa'
+    STATUS_IN_PROCESS = 'technical'
+    STATUS_OFFERED = 'selected'
+
     STATUS_CHOICES = [
         (STATUS_INTERESTED, 'Interested'),
         (STATUS_APPLIED, 'Applied'),
-        (STATUS_SHORTLISTED, 'Shortlisted'),
-        (STATUS_IN_PROCESS, 'In Process'),
-        (STATUS_OFFERED, 'Offered'),
+        (STATUS_OA, 'Online Assessment'),
+        (STATUS_TECHNICAL, 'Technical Interview'),
+        (STATUS_HR, 'HR Interview'),
+        (STATUS_SELECTED, 'Selected'),
         (STATUS_REJECTED, 'Rejected'),
     ]
 
@@ -65,6 +77,13 @@ class Application(TimeStampedModel):
     company = models.ForeignKey(
         Company,
         on_delete=models.CASCADE,
+        related_name='applications',
+    )
+    resume = models.ForeignKey(
+        'interviews.Resume',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name='applications',
     )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_INTERESTED)
@@ -85,6 +104,25 @@ class Application(TimeStampedModel):
 
     def __str__(self):
         return f"{self.student.username} -> {self.company.name} ({self.get_status_display()})"
+
+
+class ApplicationStageHistory(TimeStampedModel):
+    """Audit trail of stage transitions for an application."""
+
+    application = models.ForeignKey(
+        Application,
+        on_delete=models.CASCADE,
+        related_name='stage_history',
+    )
+    from_stage = models.CharField(max_length=20, blank=True)
+    to_stage = models.CharField(max_length=20)
+    note = models.CharField(max_length=250, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.application.company.name}: {self.from_stage} -> {self.to_stage}"
 
 
 class InterviewRound(TimeStampedModel):

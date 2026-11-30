@@ -3,32 +3,32 @@
 {% block page_title %}Student Preparation & Placement Reports{% endblock %}
 
 {% block content %}
-<form method="get" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+<form method="get" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
   <div class="flex flex-wrap items-center gap-3">
-    <select name="branch" class="rounded-xl border border-slate-200 px-3 py-2 text-xs">
+    <select name="branch" class="rounded-xl border border-slate-800 px-3 py-2 text-xs">
       <option value="">All Branches</option>
       {% for b in branches %}
       <option value="{{ b }}" {% if selected_branch == b %}selected{% endif %}>{{ b }}</option>
       {% endfor %}
     </select>
-    <select name="grad_year" class="rounded-xl border border-slate-200 px-3 py-2 text-xs">
+    <select name="grad_year" class="rounded-xl border border-slate-800 px-3 py-2 text-xs">
       <option value="">All Graduation Years</option>
       {% for y in grad_years %}
       <option value="{{ y }}" {% if selected_grad_year == y|stringformat:'s' %}selected{% endif %}>{{ y }}</option>
       {% endfor %}
     </select>
-    <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600">Apply Filter</button>
+    <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7F34A] text-[#0B0F14]">Apply Filter</button>
   </div>
-  <a href="?branch={{ selected_branch }}&grad_year={{ selected_grad_year }}&export=csv" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">
+  <a href="?branch={{ selected_branch }}&grad_year={{ selected_grad_year }}&export=csv" class="inline-flex items-center gap-1.5 rounded-xl bg-[#B7F34A] text-[#0B0F14] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7F34A]">
     <i data-lucide="download" class="h-3.5 w-3.5"></i>
     Export CSV
   </a>
 </form>
 
-<div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+<div class="overflow-hidden rounded-2xl border border-slate-800 bg-[#111820] shadow-xs">
   <div class="overflow-x-auto">
     <table class="w-full text-left text-xs">
-      <thead class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase text-slate-500">
+      <thead class="border-b border-slate-800/70 bg-[#0B0F14]/70 text-[11px] font-semibold uppercase text-slate-500">
         <tr>
           <th class="px-4 py-3">Student</th>
           <th class="px-4 py-3">Branch / Year</th>
@@ -39,13 +39,13 @@
           <th class="px-4 py-3">Offers</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100">
+      <tbody class="divide-y divide-slate-800/80">
         {% for r in rows %}
-        <tr class="hover:bg-slate-50/60">
-          <td class="px-4 py-3 font-bold text-slate-900">{{ r.student.display_name }}</td>
-          <td class="px-4 py-3 text-slate-600">{{ r.profile.branch|default:'—' }} · {{ r.profile.graduation_year|default:'—' }}</td>
-          <td class="px-4 py-3 text-slate-600">{{ r.profile.cgpa|default:'—' }}</td>
-          <td class="px-4 py-3 font-bold text-indigo-600">{{ r.readiness }}%</td>
+        <tr class="hover:bg-[#0B0F14]/60">
+          <td class="px-4 py-3 font-bold text-slate-100">{{ r.student.display_name }}</td>
+          <td class="px-4 py-3 text-slate-400">{{ r.profile.branch|default:'—' }} · {{ r.profile.graduation_year|default:'—' }}</td>
+          <td class="px-4 py-3 text-slate-400">{{ r.profile.cgpa|default:'—' }}</td>
+          <td class="px-4 py-3 font-bold text-[#B7F34A]">{{ r.readiness }}%</td>
           <td class="px-4 py-3">{{ r.solved }}</td>
           <td class="px-4 py-3">{{ r.apps }}</td>
           <td class="px-4 py-3 font-bold text-emerald-600">{{ r.offers }}</td>

@@ -6,8 +6,8 @@ from django.utils import timezone
 from accounts.models import Goal, StudentProfile
 from companies.models import Application, Company, InterviewRound
 from interviews.models import MockInterview, Resume
-from planner.models import StudyTask
-from preparation.models import AptitudeLog, Problem, SubjectProgress, Topic
+from planner.models import StudySession, StudyTask
+from preparation.models import AptitudeLog, Problem, SQLQuestion, SubjectProgress, Topic
 
 
 def calculate_readiness_score(user):
@@ -15,13 +15,14 @@ def calculate_readiness_score(user):
     Compute overall placement readiness score (0-100) from actual DB records.
 
     Weights:
-    - DSA & Coding (30%): Weighted solved points (Easy=1, Medium=2, Hard=3), 100 pts = 100%
+    - DSA & Coding (25%): Weighted solved points (Easy=1, Medium=2, Hard=3), 100 pts = 100%
+    - SQL Preparation (10%): % of SQL questions solved or attempted
     - Core CS Subjects (25%): % of core subject topics Completed or Revised
     - Aptitude (15%): Average accuracy % across logged tests
     - Interviews & Resume (15%): 50% mock interviews (target 4 mocks) + 50% active resume readiness
-    - Consistency & Goals (15%): 50% weekly study hours vs target + 50% average goal completion
+    - Consistency & Goals (10%): 50% weekly study hours vs target + 50% average goal completion
     """
-    # 1. DSA Score (30%)
+    # 1. DSA Score (25%)
     solved_qs = Problem.objects.filter(
         student=user,
         status__in=[Problem.STATUS_SOLVED, Problem.STATUS_REVISION],
@@ -36,7 +37,15 @@ def calculate_readiness_score(user):
             dsa_points += 3
     dsa_score = min(100, int(round((dsa_points / 100.0) * 100)))
 
-    # 2. Core Subjects Score (25%)
+    # 2. SQL Score (10%)
+    total_sql = SQLQuestion.objects.filter(student=user).count()
+    solved_sql = SQLQuestion.objects.filter(
+        student=user,
+        status__in=[Problem.STATUS_SOLVED, Problem.STATUS_REVISION],
+    ).count()
+    sql_score = int(round((solved_sql / total_sql) * 100)) if total_sql > 0 else 0
+
+    # 3. Core Subjects Score (25%)
     total_subject_topics = Topic.objects.filter(category=Topic.CATEGORY_SUBJECT).count()
     completed_subject_topics = SubjectProgress.objects.filter(
         student=user,
@@ -48,11 +57,11 @@ def calculate_readiness_score(user):
         else 0
     )
 
-    # 3. Aptitude Score (15%)
+    # 4. Aptitude Score (15%)
     apt_avg = AptitudeLog.objects.filter(student=user).aggregate(avg=Avg('accuracy_percentage'))['avg']
     aptitude_score = min(100, int(round(float(apt_avg)))) if apt_avg is not None else 0
 
-    # 4. Interviews & Resume Score (15%)
+    # 5. Interviews & Resume Score (15%)
     mock_count = MockInterview.objects.filter(student=user).count()
     mock_pct = min(100, int(round((mock_count / 4.0) * 100)))
     active_resume = Resume.objects.filter(student=user, is_active=True).first()
@@ -61,10 +70,11 @@ def calculate_readiness_score(user):
     resume_pct = active_resume.readiness_percentage if active_resume else 0
     interview_resume_score = int(round((mock_pct + resume_pct) / 2.0))
 
-    # 5. Consistency & Goals Score (15%)
+    # 6. Consistency & Goals Score (10%)
     today = timezone.localdate()
     week_start = today - timedelta(days=today.weekday())
-    completed_minutes = (
+    # Include both StudyTask minutes and StudySession minutes
+    task_minutes = (
         StudyTask.objects.filter(
             student=user,
             is_completed=True,
@@ -73,9 +83,18 @@ def calculate_readiness_score(user):
         ).aggregate(total=Sum('duration_minutes'))['total']
         or 0
     )
+    session_minutes = (
+        StudySession.objects.filter(
+            student=user,
+            is_completed=True,
+            session_date__gte=week_start,
+            session_date__lte=today,
+        ).aggregate(total=Sum('duration_minutes'))['total']
+        or 0
+    )
     profile = StudentProfile.objects.filter(user=user).first()
     weekly_target_hours = profile.weekly_study_hours_target if profile else 20
-    weekly_hours = completed_minutes / 60.0
+    weekly_hours = (task_minutes + session_minutes) / 60.0
     study_pct = min(100, int(round((weekly_hours / max(weekly_target_hours, 1)) * 100)))
 
     goal_avg = Goal.objects.filter(student=user).aggregate(avg=Avg('completion_percentage'))['avg']
@@ -84,17 +103,19 @@ def calculate_readiness_score(user):
 
     total_score = int(
         round(
-            dsa_score * 0.30
+            dsa_score * 0.25
+            + sql_score * 0.10
             + subjects_score * 0.25
             + aptitude_score * 0.15
             + interview_resume_score * 0.15
-            + consistency_goals_score * 0.15
+            + consistency_goals_score * 0.10
         )
     )
 
     return {
         'total_score': min(100, max(0, total_score)),
         'dsa_score': dsa_score,
+        'sql_score': sql_score,
         'subjects_score': subjects_score,
         'aptitude_score': aptitude_score,
         'interview_resume_score': interview_resume_score,

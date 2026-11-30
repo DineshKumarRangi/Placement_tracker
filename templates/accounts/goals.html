@@ -6,36 +6,36 @@
 {% block content %}
 <div class="grid gap-6 lg:grid-cols-3">
   <!-- Add Goal Form -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs h-fit">
-    <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-      <i data-lucide="plus-circle" class="h-4 w-4 text-indigo-600"></i>
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-6 shadow-xs h-fit">
+    <h2 class="text-base font-bold text-slate-100 mb-4 flex items-center gap-2">
+      <i data-lucide="plus-circle" class="h-4 w-4 text-[#B7F34A]"></i>
       New Goal
     </h2>
     <form method="post" class="space-y-4" data-loading>
       {% csrf_token %}
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Goal Title *</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Goal Title *</label>
         {{ form.title }}
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Description</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Description</label>
         {{ form.description }}
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Deadline</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Deadline</label>
           {{ form.deadline }}
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Priority</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Priority</label>
           {{ form.priority }}
         </div>
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Progress (%)</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Progress (%)</label>
         {{ form.completion_percentage }}
       </div>
-      <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+      <button type="submit" class="w-full rounded-xl bg-[#B7F34A] text-[#0B0F14] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B7F34A] transition">
         Add Goal
       </button>
     </form>
@@ -44,21 +44,21 @@
   <!-- Goals List -->
   <div class="lg:col-span-2 space-y-4">
     <div class="flex items-center gap-2">
-      <a href="?status=all" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if status_filter == 'all' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">All ({{ total_count }})</a>
-      <a href="?status=active" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if status_filter == 'active' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">Active</a>
-      <a href="?status=completed" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if status_filter == 'completed' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">Completed ({{ completed_count }})</a>
+      <a href="?status=all" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if status_filter == 'all' %}bg-[#B7F34A] text-[#0B0F14] font-semibold{% else %}bg-[#111820] text-slate-400 border border-slate-800 hover:bg-[#0B0F14]{% endif %}">All ({{ total_count }})</a>
+      <a href="?status=active" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if status_filter == 'active' %}bg-[#B7F34A] text-[#0B0F14] font-semibold{% else %}bg-[#111820] text-slate-400 border border-slate-800 hover:bg-[#0B0F14]{% endif %}">Active</a>
+      <a href="?status=completed" class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition {% if status_filter == 'completed' %}bg-[#B7F34A] text-[#0B0F14] font-semibold{% else %}bg-[#111820] text-slate-400 border border-slate-800 hover:bg-[#0B0F14]{% endif %}">Completed ({{ completed_count }})</a>
     </div>
 
     {% for goal in goals %}
-    <div class="card-hover rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <div class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <h3 class="text-sm font-bold text-slate-900 {% if goal.is_completed %}line-through text-slate-400{% endif %}">{{ goal.title }}</h3>
+            <h3 class="text-sm font-bold text-slate-100 {% if goal.is_completed %}line-through text-slate-400{% endif %}">{{ goal.title }}</h3>
             <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase
-              {% if goal.priority == 'high' %}bg-rose-50 text-rose-700
-              {% elif goal.priority == 'medium' %}bg-amber-50 text-amber-700
-              {% else %}bg-slate-100 text-slate-600{% endif %}">
+              {% if goal.priority == 'high' %}bg-rose-500/10 text-rose-400
+              {% elif goal.priority == 'medium' %}bg-amber-500/10 text-amber-400
+              {% else %}bg-slate-800/80 text-slate-400{% endif %}">
               {{ goal.get_priority_display }}
             </span>
           </div>
@@ -76,16 +76,16 @@
         <div class="flex items-center gap-1.5">
           <form method="post" action="{% url 'accounts:goal_toggle' goal.pk %}">
             {% csrf_token %}
-            <button type="submit" class="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition" title="Toggle Complete">
+            <button type="submit" class="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition" title="Toggle Complete">
               <i data-lucide="check" class="h-4 w-4"></i>
             </button>
           </form>
-          <a href="{% url 'accounts:goal_edit' goal.pk %}" class="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 transition" title="Edit">
+          <a href="{% url 'accounts:goal_edit' goal.pk %}" class="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-[#B7F34A]/40 hover:bg-[#B7F34A]/10 hover:text-[#B7F34A] transition" title="Edit">
             <i data-lucide="pencil" class="h-4 w-4"></i>
           </a>
           <form method="post" action="{% url 'accounts:goal_delete' goal.pk %}" onsubmit="return confirm('Delete this goal?');">
             {% csrf_token %}
-            <button type="submit" class="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 transition" title="Delete">
+            <button type="submit" class="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 transition" title="Delete">
               <i data-lucide="trash-2" class="h-4 w-4"></i>
             </button>
           </form>
@@ -95,9 +95,9 @@
       <div class="mt-4">
         <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
           <span>Completion</span>
-          <span class="text-indigo-600">{{ goal.completion_percentage }}%</span>
+          <span class="text-[#B7F34A]">{{ goal.completion_percentage }}%</span>
         </div>
-        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800/80">
           <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all" style="width: {{ goal.completion_percentage }}%"></div>
         </div>
       </div>

@@ -6,12 +6,12 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from accounts.models import User
-from companies.models import Application, Company
+from companies.models import Application, Company, InterviewRound
 from core.decorators import admin_required, student_required
 from core.services import calculate_readiness_score, calculate_study_streak
 from interviews.models import MockInterview
-from planner.models import StudyTask
-from preparation.models import AptitudeLog, Problem, SubjectProgress, Topic
+from planner.models import StudySession, StudyTask
+from preparation.models import AptitudeLog, Problem, SQLQuestion, SubjectProgress, Topic
 from resources.models import Announcement
 
 
@@ -47,14 +47,45 @@ def student_dashboard_view(request):
         status__in=[
             Application.STATUS_INTERESTED,
             Application.STATUS_APPLIED,
-            Application.STATUS_SHORTLISTED,
-            Application.STATUS_IN_PROCESS,
+            Application.STATUS_OA,
+            Application.STATUS_TECHNICAL,
+            Application.STATUS_HR,
         ],
     ).count()
+
+    sql_total_count = SQLQuestion.objects.filter(student=user).count()
+    sql_solved_count = SQLQuestion.objects.filter(student=user, status__in=solved_statuses).count()
 
     mock_interviews_count = MockInterview.objects.filter(student=user).count()
     readiness = calculate_readiness_score(user)
     streak_days = calculate_study_streak(user)
+
+    upcoming_interviews = (
+        InterviewRound.objects.filter(
+            application__student=user,
+            round_date__gte=today,
+            result=InterviewRound.RESULT_PENDING,
+        )
+        .select_related('application__company')
+        .order_by('round_date')[:4]
+    )
+
+    weak_topics = [
+        sp for sp in SubjectProgress.objects.filter(student=user).select_related('topic')
+        if sp.is_weak_topic
+    ][:5]
+
+    suggestions = []
+    if readiness['dsa_score'] < 50:
+        suggestions.append('Solve 2-3 Medium DSA problems daily to boost your DSA score.')
+    if readiness.get('sql_score', 0) < 60:
+        suggestions.append('Practice SQL Window Functions & Joins in the SQL Preparation module.')
+    if readiness['subjects_score'] < 60:
+        suggestions.append('Complete pending Core CS topics (OS, DBMS, CN) to raise your foundation.')
+    if readiness['interview_resume_score'] < 60:
+        suggestions.append('Schedule a mock interview and complete all 9 resume checklist items.')
+    if not suggestions:
+        suggestions.append('Great momentum! Keep revising weak topics and applying to target companies.')
 
     # Upcoming deadlines (next 14 days)
     upcoming_deadlines = (
@@ -119,13 +150,19 @@ def student_dashboard_view(request):
         week_problems.append(
             Problem.objects.filter(student=user, date_solved=d, status__in=solved_statuses).count()
         )
-        mins = (
+        task_mins = (
             StudyTask.objects.filter(student=user, task_date=d, is_completed=True).aggregate(
                 s=Sum('duration_minutes')
             )['s']
             or 0
         )
-        week_study_hours.append(round(mins / 60.0, 2))
+        sess_mins = (
+            StudySession.objects.filter(student=user, session_date=d, is_completed=True).aggregate(
+                s=Sum('duration_minutes')
+            )['s']
+            or 0
+        )
+        week_study_hours.append(round((task_mins + sess_mins) / 60.0, 2))
 
     # Chart 2: DSA difficulty distribution
     diff_counts = {
@@ -181,6 +218,8 @@ def student_dashboard_view(request):
         'dashboard/student_dashboard.html',
         {
             'dsa_solved_count': dsa_solved_count,
+            'sql_solved_count': sql_solved_count,
+            'sql_total_count': sql_total_count,
             'subject_completion_pct': subject_completion_pct,
             'apt_tests_count': apt_tests_count,
             'apt_avg_accuracy': apt_avg_accuracy,
@@ -189,6 +228,9 @@ def student_dashboard_view(request):
             'readiness': readiness,
             'streak_days': streak_days,
             'upcoming_deadlines': upcoming_deadlines,
+            'upcoming_interviews': upcoming_interviews,
+            'weak_topics': weak_topics,
+            'suggestions': suggestions,
             'todays_tasks': todays_tasks,
             'announcements': announcements,
             'recent_activities': recent_activities,

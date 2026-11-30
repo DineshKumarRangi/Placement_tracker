@@ -37,20 +37,38 @@ class MockInterview(TimeStampedModel):
         (TYPE_MANAGERIAL, 'Managerial Interview'),
     ]
 
+    OUTCOME_PENDING = 'pending'
+    OUTCOME_PASSED = 'passed'
+    OUTCOME_NEEDS_WORK = 'needs_work'
+    OUTCOME_CHOICES = [
+        (OUTCOME_PENDING, 'Pending'),
+        (OUTCOME_PASSED, 'Passed / Strong'),
+        (OUTCOME_NEEDS_WORK, 'Needs Improvement'),
+    ]
+
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='mock_interviews',
     )
-    interview_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default=TYPE_DSA)
+    company_name = models.CharField(max_length=150, blank=True)
+    interview_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default=TYPE_TECHNICAL)
     interview_date = models.DateField(default=timezone.localdate)
     interviewer_name = models.CharField(max_length=150, blank=True)
     topics_covered = models.TextField(blank=True)
+    questions_asked = models.TextField(blank=True)
     feedback = models.TextField(blank=True)
+    strengths = models.TextField(blank=True)
+    weaknesses = models.TextField(blank=True)
     self_rating = models.PositiveIntegerField(
         default=3,
         validators=[MinValueValidator(1), MaxValueValidator(5)],
     )
+    performance_score = models.PositiveIntegerField(
+        default=70,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    outcome = models.CharField(max_length=20, choices=OUTCOME_CHOICES, default=OUTCOME_PENDING)
     improvement_notes = models.TextField(blank=True)
 
     class Meta:
@@ -86,13 +104,18 @@ class Resume(TimeStampedModel):
         checks = [bool(self.file)]
         if checklist:
             checks.extend([
+                checklist.contact_ready,
+                checklist.education_ready,
+                checklist.skills_ready,
                 checklist.project_docs_ready,
+                checklist.internship_ready,
+                checklist.certifications_ready,
+                checklist.achievements_ready,
                 checklist.github_ready,
                 checklist.linkedin_ready,
-                checklist.skills_ready,
             ])
         else:
-            checks.extend([False, False, False, False])
+            checks.extend([False] * 9)
         return int(round((sum(1 for c in checks if c) / len(checks)) * 100))
 
     @property
@@ -104,17 +127,22 @@ class Resume(TimeStampedModel):
 
 
 class ResumeChecklist(TimeStampedModel):
-    """Normalized readiness checklist associated with a resume version."""
+    """Normalized 9-point readiness checklist associated with a resume version."""
 
     resume = models.OneToOneField(
         Resume,
         on_delete=models.CASCADE,
         related_name='checklist',
     )
-    project_docs_ready = models.BooleanField(default=False, verbose_name='Project Documentation Ready')
-    github_ready = models.BooleanField(default=False, verbose_name='GitHub Profile Updated')
-    linkedin_ready = models.BooleanField(default=False, verbose_name='LinkedIn Profile Updated')
-    skills_ready = models.BooleanField(default=False, verbose_name='Skills Section Tailored')
+    contact_ready = models.BooleanField(default=False, verbose_name='Contact Details')
+    education_ready = models.BooleanField(default=False, verbose_name='Education Section')
+    skills_ready = models.BooleanField(default=False, verbose_name='Technical Skills')
+    project_docs_ready = models.BooleanField(default=False, verbose_name='Projects Highlighted')
+    internship_ready = models.BooleanField(default=False, verbose_name='Internship Experience')
+    certifications_ready = models.BooleanField(default=False, verbose_name='Certifications')
+    achievements_ready = models.BooleanField(default=False, verbose_name='Achievements')
+    github_ready = models.BooleanField(default=False, verbose_name='GitHub Profile')
+    linkedin_ready = models.BooleanField(default=False, verbose_name='LinkedIn Profile')
 
     def __str__(self):
         return f"Checklist for {self.resume}"

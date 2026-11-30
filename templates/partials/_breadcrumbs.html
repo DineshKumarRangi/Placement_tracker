@@ -1,0 +1,14 @@
+<nav class="mb-4 flex items-center gap-2 text-xs text-slate-400 no-print" aria-label="Breadcrumb">
+  <a href="{% url 'core:home' %}" class="hover:text-[#B7F34A] transition flex items-center gap-1">
+    <i data-lucide="home" class="h-3.5 w-3.5"></i>
+    Home
+  </a>
+  {% if section %}
+  <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-600"></i>
+  <span class="text-slate-400">{{ section }}</span>
+  {% endif %}
+  {% if current %}
+  <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-600"></i>
+  <span class="font-medium text-slate-200">{{ current }}</span>
+  {% endif %}
+</nav>

@@ -11,8 +11,8 @@ from companies.models import Application
 from core.decorators import student_required
 from core.services import calculate_readiness_score
 from interviews.models import MockInterview
-from planner.models import StudyTask
-from preparation.models import AptitudeLog, Problem, SubjectProgress, Topic
+from planner.models import StudySession, StudyTask
+from preparation.models import AptitudeLog, Problem, SQLQuestion, SubjectProgress, Topic
 
 
 def _resolve_date_range(range_key):
@@ -36,15 +36,19 @@ def analytics_overview_view(request):
     solved_statuses = [Problem.STATUS_SOLVED, Problem.STATUS_REVISION]
 
     problems_qs = Problem.objects.filter(student=user, status__in=solved_statuses)
+    sql_qs = SQLQuestion.objects.filter(student=user, status__in=solved_statuses)
     apt_qs = AptitudeLog.objects.filter(student=user)
     tasks_qs = StudyTask.objects.filter(student=user, is_completed=True)
+    sessions_qs = StudySession.objects.filter(student=user, is_completed=True)
     mocks_qs = MockInterview.objects.filter(student=user)
     apps_qs = Application.objects.filter(student=user)
 
     if start_date:
         problems_qs = problems_qs.filter(date_solved__gte=start_date, date_solved__lte=end_date)
+        sql_qs = sql_qs.filter(date_solved__gte=start_date, date_solved__lte=end_date)
         apt_qs = apt_qs.filter(date__gte=start_date, date__lte=end_date)
         tasks_qs = tasks_qs.filter(task_date__gte=start_date, task_date__lte=end_date)
+        sessions_qs = sessions_qs.filter(session_date__gte=start_date, session_date__lte=end_date)
         mocks_qs = mocks_qs.filter(interview_date__gte=start_date, interview_date__lte=end_date)
 
     # DSA trend by date
@@ -102,15 +106,19 @@ def analytics_overview_view(request):
         'mocks': {'labels': mock_labels, 'ratings': mock_ratings},
     }
 
+    total_study_mins = (tasks_qs.aggregate(m=Sum('duration_minutes'))['m'] or 0) + (
+        sessions_qs.aggregate(m=Sum('duration_minutes'))['m'] or 0
+    )
     summary = {
         'dsa_solved': problems_qs.count(),
+        'sql_solved': sql_qs.count(),
         'apt_tests': apt_qs.count(),
         'apt_avg': round(float(apt_qs.aggregate(a=Avg('accuracy_percentage'))['a'] or 0), 1),
-        'study_hours': round((tasks_qs.aggregate(m=Sum('duration_minutes'))['m'] or 0) / 60.0, 1),
+        'study_hours': round(total_study_mins / 60.0, 1),
         'mocks_count': mocks_qs.count(),
-        'mock_avg': round(float(mocks_qs.aggregate(a=Avg('self_rating'))['a'] or 0), 1),
+        'mock_avg': round(float(mocks_qs.aggregate(a=Avg('performance_score'))['a'] or 0), 1),
         'apps_total': apps_qs.count(),
-        'offers': apps_qs.filter(status=Application.STATUS_OFFERED).count(),
+        'offers': apps_qs.filter(status=Application.STATUS_SELECTED).count(),
     }
 
     return render(

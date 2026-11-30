@@ -1,49 +1,99 @@
 {% extends 'base.html' %}
 {% block title %}Mock Interviews · PrepTrack{% endblock %}
 {% block page_title %}Mock Interview Tracker{% endblock %}
-{% block page_subtitle %}<p class="text-xs text-slate-500">{{ total_mocks }} sessions logged · {{ avg_rating }}/5 average self-rating</p>{% endblock %}
+{% block page_subtitle %}<p class="text-xs text-slate-400">{{ total_mocks }} sessions logged · Avg Score {{ avg_score }}% · {{ passed_count }} passed</p>{% endblock %}
+
+{% block breadcrumbs %}
+  {% include 'partials/_breadcrumbs.html' with section='Placements' current='Mock Interviews' %}
+{% endblock %}
 
 {% block content %}
+<!-- Interview Analytics Strip -->
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <div class="card-dark p-4">
+    <p class="text-xs text-slate-400">Total Mocks</p>
+    <p class="mt-1 text-2xl font-bold text-slate-100">{{ total_mocks }}</p>
+  </div>
+  <div class="card-dark p-4">
+    <p class="text-xs text-slate-400">Average Score</p>
+    <p class="mt-1 text-2xl font-bold text-[#B7F34A]">{{ avg_score }}%</p>
+  </div>
+  <div class="card-dark p-4">
+    <p class="text-xs text-slate-400">Technical Avg</p>
+    <p class="mt-1 text-2xl font-bold text-sky-400">{{ tech_avg }}%</p>
+  </div>
+  <div class="card-dark p-4">
+    <p class="text-xs text-slate-400">HR / Behavioral Avg</p>
+    <p class="mt-1 text-2xl font-bold text-emerald-400">{{ hr_avg }}%</p>
+  </div>
+</div>
+
 <div class="grid gap-6 lg:grid-cols-3">
   <!-- Log Mock Form -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs h-fit">
-    <h2 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-      <i data-lucide="mic" class="h-4 w-4 text-indigo-600"></i>
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs h-fit">
+    <h2 class="text-sm font-bold text-slate-100 mb-4 flex items-center gap-2">
+      <i data-lucide="mic" class="h-4 w-4 text-[#B7F34A]"></i>
       Log Mock Interview
     </h2>
     <form method="post" class="space-y-3.5" data-loading>
       {% csrf_token %}
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Interview Type</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Company / Context</label>
+        {{ form.company_name }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Interview Type</label>
         {{ form.interview_type }}
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Date</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Date</label>
           {{ form.interview_date }}
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Self-Rating</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Outcome</label>
+          {{ form.outcome }}
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Score (0-100)</label>
+          {{ form.performance_score }}
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Self-Rating</label>
           {{ form.self_rating }}
         </div>
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Interviewer / Platform</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Interviewer / Platform</label>
         {{ form.interviewer_name }}
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Topics Covered</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Topics Covered</label>
         {{ form.topics_covered }}
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Feedback</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Questions Asked</label>
+        {{ form.questions_asked }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Strengths</label>
+        {{ form.strengths }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Weaknesses</label>
+        {{ form.weaknesses }}
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Feedback</label>
         {{ form.feedback }}
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Improvement Notes</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Improvement Notes</label>
         {{ form.improvement_notes }}
       </div>
-      <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+      <button type="submit" class="w-full rounded-xl bg-[#B7F34A] px-4 py-2.5 text-sm font-semibold text-[#0B0F14] hover:bg-lime-300 transition">
         Save Mock Interview
       </button>
     </form>
@@ -52,22 +102,23 @@
   <!-- Mock History -->
   <div class="lg:col-span-2 space-y-4">
     {% for m in mocks %}
-    <div class="card-hover rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <div class="card-hover rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2">
-            <h3 class="text-sm font-bold text-slate-900">{{ m.get_interview_type_display }}</h3>
-            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">{{ m.self_rating }}/5</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-100">{{ m.get_interview_type_display }}{% if m.company_name %} · {{ m.company_name }}{% endif %}</h3>
+            <span class="rounded-full bg-[#B7F34A]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#B7F34A]">{{ m.performance_score }}%</span>
+            <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">{{ m.get_outcome_display }}</span>
           </div>
-          <p class="mt-0.5 text-xs text-slate-500">{{ m.interview_date|date:"M d, Y" }}{% if m.interviewer_name %} · with {{ m.interviewer_name }}{% endif %}</p>
+          <p class="mt-0.5 text-xs text-slate-400">{{ m.interview_date|date:"M d, Y" }}{% if m.interviewer_name %} · with {{ m.interviewer_name }}{% endif %} · Rating {{ m.self_rating }}/5</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <a href="{% url 'interviews:mock_edit' m.pk %}" class="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600">
+          <a href="{% url 'interviews:mock_edit' m.pk %}" class="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:bg-[#B7F34A]/10 hover:text-[#B7F34A]">
             <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
           </a>
           <form method="post" action="{% url 'interviews:mock_delete' m.pk %}" onsubmit="return confirm('Delete this mock interview?');">
             {% csrf_token %}
-            <button type="submit" class="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600">
+            <button type="submit" class="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-400">
               <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
             </button>
           </form>
@@ -75,13 +126,22 @@
       </div>
 
       {% if m.topics_covered %}
-      <p class="mt-3 text-xs text-slate-700"><strong class="text-slate-900">Topics:</strong> {{ m.topics_covered }}</p>
+      <p class="mt-3 text-xs text-slate-300"><strong class="text-slate-100">Topics:</strong> {{ m.topics_covered }}</p>
+      {% endif %}
+      {% if m.questions_asked %}
+      <p class="mt-1.5 text-xs text-slate-300"><strong class="text-slate-100">Questions:</strong> {{ m.questions_asked }}</p>
+      {% endif %}
+      {% if m.strengths %}
+      <p class="mt-1.5 text-xs text-emerald-400"><strong>Strengths:</strong> {{ m.strengths }}</p>
+      {% endif %}
+      {% if m.weaknesses %}
+      <p class="mt-1.5 text-xs text-rose-400"><strong>Weaknesses:</strong> {{ m.weaknesses }}</p>
       {% endif %}
       {% if m.feedback %}
-      <p class="mt-1.5 text-xs text-slate-600"><strong class="text-slate-900">Feedback:</strong> {{ m.feedback }}</p>
+      <p class="mt-1.5 text-xs text-slate-400"><strong class="text-slate-100">Feedback:</strong> {{ m.feedback }}</p>
       {% endif %}
       {% if m.improvement_notes %}
-      <p class="mt-1.5 rounded-xl bg-amber-50/70 px-3 py-2 text-xs text-amber-900"><strong>Next Steps:</strong> {{ m.improvement_notes }}</p>
+      <p class="mt-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-300"><strong>Next Steps:</strong> {{ m.improvement_notes }}</p>
       {% endif %}
     </div>
     {% empty %}

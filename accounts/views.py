@@ -7,12 +7,13 @@ from django.views.decorators.http import require_POST
 from accounts.forms import (
     GoalForm,
     LoginForm,
+    ProjectForm,
     StudentProfileForm,
     StudentRegistrationForm,
     StyledPasswordChangeForm,
     UserBasicForm,
 )
-from accounts.models import Goal, StudentProfile
+from accounts.models import Goal, Project, StudentProfile
 from core.decorators import student_required
 
 
@@ -170,3 +171,47 @@ def goal_toggle_view(request, pk):
     goal.save()
     messages.success(request, f'Goal "{goal.title}" updated.')
     return redirect('accounts:goals')
+
+
+@student_required
+def project_list_view(request):
+    projects = Project.objects.filter(student=request.user)
+    if request.method == 'POST':
+        form = ProjectForm(request.POST)
+        if form.is_valid():
+            project = form.save(commit=False)
+            project.student = request.user
+            project.save()
+            messages.success(request, f'Added project "{project.title}".')
+            return redirect('accounts:projects')
+    else:
+        form = ProjectForm()
+    return render(
+        request,
+        'accounts/projects.html',
+        {'projects': projects, 'form': form},
+    )
+
+
+@student_required
+def project_edit_view(request, pk):
+    project = get_object_or_404(Project, pk=pk, student=request.user)
+    if request.method == 'POST':
+        form = ProjectForm(request.POST, instance=project)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Updated project "{project.title}".')
+            return redirect('accounts:projects')
+    else:
+        form = ProjectForm(instance=project)
+    return render(request, 'accounts/project_form.html', {'form': form, 'project': project})
+
+
+@student_required
+@require_POST
+def project_delete_view(request, pk):
+    project = get_object_or_404(Project, pk=pk, student=request.user)
+    title = project.title
+    project.delete()
+    messages.success(request, f'Deleted project "{title}".')
+    return redirect('accounts:projects')

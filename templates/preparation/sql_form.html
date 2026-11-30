@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Edit SQL Question{% endblock %}
+{% block page_title %}Edit SQL Question{% endblock %}
+
+{% block breadcrumbs %}
+  {% include 'partials/_breadcrumbs.html' with section='SQL Preparation' current=sql_q.title %}
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl card-dark p-6">
+  <h2 class="text-base font-semibold text-slate-100 mb-4">Update "{{ sql_q.title }}"</h2>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+    <div>
+      {% if field.name == 'needs_revision' %}
+      <label class="flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer">
+        {{ field }}
+        <span>{{ field.label }}</span>
+      </label>
+      {% else %}
+      <label class="block text-xs font-medium text-slate-400 mb-1">{{ field.label }}</label>
+      {{ field }}
+      {% endif %}
+      {% if field.errors %}
+      <p class="mt-1 text-xs text-rose-400">{{ field.errors.0 }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="rounded-xl bg-[#B7F34A] px-5 py-2.5 text-sm font-semibold text-[#0B0F14] hover:bg-lime-300 transition">Save Changes</button>
+      <a href="{% url 'preparation:sql_list' %}" class="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

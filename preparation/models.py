@@ -239,6 +239,8 @@ class SubjectProgress(TimeStampedModel):
         default=3,
         validators=[MinValueValidator(1), MaxValueValidator(5)],
     )
+    is_weak = models.BooleanField(default=False, help_text='Manually flagged as weak topic')
+    last_revised_date = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
 
     class Meta:
@@ -253,7 +255,7 @@ class SubjectProgress(TimeStampedModel):
 
     @property
     def is_weak_topic(self):
-        return self.confidence_rating <= 2 and self.status != self.STATUS_NOT_STARTED
+        return self.is_weak or (self.confidence_rating <= 2 and self.status != self.STATUS_NOT_STARTED)
 
     def __str__(self):
         return f"{self.student.username} - {self.topic.name} ({self.get_status_display()})"
@@ -301,3 +303,89 @@ class AptitudeLog(TimeStampedModel):
 
     def __str__(self):
         return f"{self.test_name} - {self.accuracy_percentage}%"
+
+
+class SQLQuestion(TimeStampedModel):
+    """SQL preparation question and query practice tracker."""
+
+    TOPIC_BASICS = 'basics'
+    TOPIC_JOINS = 'joins'
+    TOPIC_AGGREGATION = 'aggregation'
+    TOPIC_SUBQUERIES = 'subqueries'
+    TOPIC_WINDOW = 'window'
+    TOPIC_CTE = 'cte'
+    TOPIC_INDEXING = 'indexing'
+    TOPIC_CHOICES = [
+        (TOPIC_BASICS, 'SELECT, Filtering & Sorting'),
+        (TOPIC_JOINS, 'Joins & Set Operations'),
+        (TOPIC_AGGREGATION, 'GROUP BY & Aggregations'),
+        (TOPIC_SUBQUERIES, 'Subqueries'),
+        (TOPIC_WINDOW, 'Window Functions'),
+        (TOPIC_CTE, 'CTEs & Recursive Queries'),
+        (TOPIC_INDEXING, 'Indexing & Optimization'),
+    ]
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='sql_questions',
+    )
+    title = models.CharField(max_length=250)
+    url = models.URLField(max_length=500, blank=True)
+    topic = models.CharField(max_length=30, choices=TOPIC_CHOICES, default=TOPIC_JOINS)
+    difficulty = models.CharField(
+        max_length=10,
+        choices=Problem.DIFFICULTY_CHOICES,
+        default=Problem.DIFFICULTY_MEDIUM,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Problem.STATUS_CHOICES,
+        default=Problem.STATUS_TODO,
+    )
+    query_notes = models.TextField(blank=True, help_text='SQL query solution or optimization notes')
+    needs_revision = models.BooleanField(default=False)
+    date_solved = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-updated_at', '-created_at']
+        indexes = [models.Index(fields=['student', 'status'])]
+
+    def save(self, *args, **kwargs):
+        if self.status == Problem.STATUS_REVISION:
+            self.needs_revision = True
+        if self.status == Problem.STATUS_SOLVED and not self.date_solved:
+            self.date_solved = timezone.localdate()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"SQL: {self.title} ({self.get_difficulty_display()})"
+
+
+class RevisionRecord(TimeStampedModel):
+    """Revision history log across DSA, SQL, and Core CS topics."""
+
+    ITEM_DSA = 'dsa'
+    ITEM_SQL = 'sql'
+    ITEM_SUBJECT = 'subject'
+    ITEM_CHOICES = [
+        (ITEM_DSA, 'DSA Problem'),
+        (ITEM_SQL, 'SQL Question'),
+        (ITEM_SUBJECT, 'Core CS Topic'),
+    ]
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='revision_records',
+    )
+    item_type = models.CharField(max_length=20, choices=ITEM_CHOICES, default=ITEM_SUBJECT)
+    title = models.CharField(max_length=250)
+    notes = models.TextField(blank=True)
+    revised_at = models.DateField(default=timezone.localdate)
+
+    class Meta:
+        ordering = ['-revised_at', '-created_at']
+
+    def __str__(self):
+        return f"Revised {self.title} ({self.revised_at})"

@@ -33,10 +33,13 @@ class InterviewsTests(TestCase):
         self.client.post(
             reverse('interviews:mock_list'),
             {
+                'company_name': 'Atlassian',
                 'interview_type': MockInterview.TYPE_MANAGERIAL,
                 'interview_date': '2026-11-30',
                 'interviewer_name': 'Tech Lead',
                 'self_rating': 4,
+                'performance_score': 82,
+                'outcome': MockInterview.OUTCOME_PASSED,
             },
         )
         self.assertEqual(MockInterview.objects.filter(student=self.student).count(), 1)
@@ -67,7 +70,7 @@ class InterviewsTests(TestCase):
         )
         resume = Resume.objects.get(student=self.student, version_name='SDE CV')
         self.assertTrue(ResumeChecklist.objects.filter(resume=resume).exists())
-        self.assertEqual(resume.readiness_percentage, 60)
+        self.assertEqual(resume.readiness_percentage, 30)
 
         # Other student cannot download
         self.client.logout()

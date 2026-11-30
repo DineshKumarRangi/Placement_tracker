@@ -5,64 +5,64 @@
 {% block content %}
 <div class="grid gap-6 lg:grid-cols-2 mb-6">
   <!-- Add Topic -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-    <h2 class="text-sm font-bold text-slate-900 mb-4">Add DSA or Core Subject Topic</h2>
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <h2 class="text-sm font-bold text-slate-100 mb-4">Add DSA or Core Subject Topic</h2>
     <form method="post" class="space-y-3" data-loading>
       {% csrf_token %}
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Topic Name *</label>{{ topic_form.name }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Topic Name *</label>{{ topic_form.name }}</div>
       <div class="grid grid-cols-2 gap-3">
-        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Category</label>{{ topic_form.category }}</div>
-        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Parent Subject (if Core Subject)</label>{{ topic_form.parent_subject }}</div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-400">Category</label>{{ topic_form.category }}</div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-400">Parent Subject (if Core Subject)</label>{{ topic_form.parent_subject }}</div>
       </div>
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Order</label>{{ topic_form.order }}</div>
-      <button type="submit" name="add_topic" value="1" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Add Topic</button>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Order</label>{{ topic_form.order }}</div>
+      <button type="submit" name="add_topic" value="1" class="rounded-xl bg-[#B7F34A] text-[#0B0F14] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7F34A]">Add Topic</button>
     </form>
   </div>
 
   <!-- Add Aptitude Category -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-    <h2 class="text-sm font-bold text-slate-900 mb-4">Add Aptitude Category</h2>
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <h2 class="text-sm font-bold text-slate-100 mb-4">Add Aptitude Category</h2>
     <form method="post" class="space-y-3" data-loading>
       {% csrf_token %}
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Category Name *</label>{{ cat_form.name }}</div>
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Description</label>{{ cat_form.description }}</div>
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Order</label>{{ cat_form.order }}</div>
-      <button type="submit" name="add_apt_cat" value="1" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600">Add Category</button>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Category Name *</label>{{ cat_form.name }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Description</label>{{ cat_form.description }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Order</label>{{ cat_form.order }}</div>
+      <button type="submit" name="add_apt_cat" value="1" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7F34A] text-[#0B0F14]">Add Category</button>
     </form>
   </div>
 </div>
 
 <div class="grid gap-6 lg:grid-cols-3">
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-    <h3 class="text-sm font-bold text-slate-900 mb-3">DSA Topics ({{ dsa_topics.count }})</h3>
-    <div class="divide-y divide-slate-100 text-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-100 mb-3">DSA Topics ({{ dsa_topics.count }})</h3>
+    <div class="divide-y divide-slate-800/80 text-xs">
       {% for t in dsa_topics %}
       <div class="flex items-center justify-between py-2">
-        <span class="font-medium text-slate-800">{{ t.name }}</span>
+        <span class="font-medium text-slate-200">{{ t.name }}</span>
         <form method="post" action="{% url 'resources:admin_topic_delete' t.pk %}">{% csrf_token %}<button class="text-rose-500 hover:text-rose-700">Delete</button></form>
       </div>
       {% endfor %}
     </div>
   </div>
 
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-    <h3 class="text-sm font-bold text-slate-900 mb-3">Core Subject Topics ({{ subject_topics.count }})</h3>
-    <div class="divide-y divide-slate-100 text-xs max-h-96 overflow-y-auto">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-100 mb-3">Core Subject Topics ({{ subject_topics.count }})</h3>
+    <div class="divide-y divide-slate-800/80 text-xs max-h-96 overflow-y-auto">
       {% for t in subject_topics %}
       <div class="flex items-center justify-between py-2">
-        <span><strong class="text-indigo-600">{{ t.get_parent_subject_display }}</strong> · {{ t.name }}</span>
+        <span><strong class="text-[#B7F34A]">{{ t.get_parent_subject_display }}</strong> · {{ t.name }}</span>
         <form method="post" action="{% url 'resources:admin_topic_delete' t.pk %}">{% csrf_token %}<button class="text-rose-500 hover:text-rose-700">Delete</button></form>
       </div>
       {% endfor %}
     </div>
   </div>
 
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-    <h3 class="text-sm font-bold text-slate-900 mb-3">Aptitude Categories ({{ apt_categories.count }})</h3>
-    <div class="divide-y divide-slate-100 text-xs">
+  <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
+    <h3 class="text-sm font-bold text-slate-100 mb-3">Aptitude Categories ({{ apt_categories.count }})</h3>
+    <div class="divide-y divide-slate-800/80 text-xs">
       {% for c in apt_categories %}
       <div class="flex items-center justify-between py-2">
-        <span class="font-medium text-slate-800">{{ c.name }}</span>
+        <span class="font-medium text-slate-200">{{ c.name }}</span>
         <form method="post" action="{% url 'resources:admin_apt_cat_delete' c.pk %}">{% csrf_token %}<button class="text-rose-500 hover:text-rose-700">Delete</button></form>
       </div>
       {% endfor %}

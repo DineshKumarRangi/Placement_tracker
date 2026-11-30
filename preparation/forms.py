@@ -1,7 +1,7 @@
 from django import forms
 
 from accounts.forms import INPUT_CLS, SELECT_CLS, TEXTAREA_CLS
-from preparation.models import AptitudeLog, Problem, SubjectProgress, Topic
+from preparation.models import AptitudeLog, Problem, RevisionRecord, SQLQuestion, SubjectProgress, Topic
 
 
 class ProblemForm(forms.ModelForm):
@@ -57,13 +57,17 @@ class SubjectProgressForm(forms.ModelForm):
 
     class Meta:
         model = SubjectProgress
-        fields = ['status', 'confidence_rating', 'notes']
+        fields = ['status', 'confidence_rating', 'is_weak', 'last_revised_date', 'notes']
         widgets = {
             'status': forms.Select(attrs={'class': SELECT_CLS}),
             'confidence_rating': forms.Select(
                 choices=[(i, f'{i} / 5') for i in range(1, 6)],
                 attrs={'class': SELECT_CLS},
             ),
+            'is_weak': forms.CheckboxInput(
+                attrs={'class': 'h-4 w-4 rounded border-slate-600 bg-[#0B0F14] text-[#B7F34A] focus:ring-[#B7F34A]/20'}
+            ),
+            'last_revised_date': forms.DateInput(attrs={'class': INPUT_CLS, 'type': 'date'}),
             'notes': forms.Textarea(attrs={'class': TEXTAREA_CLS, 'rows': 2, 'placeholder': 'Key takeaways or weak areas...'}),
         }
 
@@ -99,3 +103,33 @@ class AptitudeLogForm(forms.ModelForm):
         if total is not None and correct is not None and correct > total:
             self.add_error('correct_answers', 'Correct answers cannot exceed total questions.')
         return cleaned
+
+
+class SQLQuestionForm(forms.ModelForm):
+    class Meta:
+        model = SQLQuestion
+        fields = ['title', 'url', 'topic', 'difficulty', 'status', 'query_notes', 'needs_revision', 'date_solved']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': INPUT_CLS, 'placeholder': 'e.g. Find Second Highest Salary'}),
+            'url': forms.URLInput(attrs={'class': INPUT_CLS, 'placeholder': 'https://leetcode.com/problems/...'}),
+            'topic': forms.Select(attrs={'class': SELECT_CLS}),
+            'difficulty': forms.Select(attrs={'class': SELECT_CLS}),
+            'status': forms.Select(attrs={'class': SELECT_CLS}),
+            'query_notes': forms.Textarea(attrs={'class': TEXTAREA_CLS, 'rows': 4, 'placeholder': 'Your SQL query or key notes...'}),
+            'needs_revision': forms.CheckboxInput(attrs={'class': 'h-4 w-4 rounded border-slate-600 bg-[#0B0F14] text-[#B7F34A]'}),
+            'date_solved': forms.DateInput(attrs={'class': INPUT_CLS, 'type': 'date'}),
+        }
+
+
+class RevisionRecordForm(forms.ModelForm):
+    """Form for logging a revision session."""
+
+    class Meta:
+        model = RevisionRecord
+        fields = ['item_type', 'title', 'revised_at', 'notes']
+        widgets = {
+            'item_type': forms.Select(attrs={'class': SELECT_CLS}),
+            'title': forms.TextInput(attrs={'class': INPUT_CLS, 'placeholder': 'e.g. OS Deadlocks / Two Sum'}),
+            'revised_at': forms.DateInput(attrs={'class': INPUT_CLS, 'type': 'date'}),
+            'notes': forms.Textarea(attrs={'class': TEXTAREA_CLS, 'rows': 2, 'placeholder': 'What improved or needs another pass...'}),
+        }

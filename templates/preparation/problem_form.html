@@ -3,43 +3,43 @@
 {% block page_title %}Edit Problem{% endblock %}
 
 {% block content %}
-<div class="max-w-xl rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+<div class="max-w-xl rounded-2xl border border-slate-800 bg-[#111820] p-6 shadow-xs">
   <form method="post" class="space-y-4" data-loading>
     {% csrf_token %}
     {% if form.errors %}
     <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{{ form.errors }}</div>
     {% endif %}
     <div>
-      <label class="mb-1 block text-xs font-semibold text-slate-600">Title *</label>
+      <label class="mb-1 block text-xs font-semibold text-slate-400">Title *</label>
       {{ form.title }}
     </div>
     <div>
-      <label class="mb-1 block text-xs font-semibold text-slate-600">URL *</label>
+      <label class="mb-1 block text-xs font-semibold text-slate-400">URL *</label>
       {{ form.url }}
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Platform</label>{{ form.platform }}</div>
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Topic</label>{{ form.topic }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Platform</label>{{ form.platform }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Topic</label>{{ form.topic }}</div>
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Difficulty</label>{{ form.difficulty }}</div>
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>{{ form.status }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Difficulty</label>{{ form.difficulty }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Status</label>{{ form.status }}</div>
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Date Solved</label>{{ form.date_solved }}</div>
-      <div><label class="mb-1 block text-xs font-semibold text-slate-600">Time (min)</label>{{ form.time_taken_minutes }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Date Solved</label>{{ form.date_solved }}</div>
+      <div><label class="mb-1 block text-xs font-semibold text-slate-400">Time (min)</label>{{ form.time_taken_minutes }}</div>
     </div>
     <div>
-      <label class="mb-1 block text-xs font-semibold text-slate-600">Notes</label>
+      <label class="mb-1 block text-xs font-semibold text-slate-400">Notes</label>
       {{ form.notes }}
     </div>
-    <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+    <label class="flex items-center gap-2 text-xs font-medium text-slate-300">
       {{ form.needs_revision }}
       Needs revision
     </label>
     <div class="flex items-center gap-3 pt-2">
-      <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">Save Changes</button>
-      <a href="{% url 'preparation:problem_list' %}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
+      <button type="submit" class="rounded-xl bg-[#B7F34A] text-[#0B0F14] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B7F34A] transition">Save Changes</button>
+      <a href="{% url 'preparation:problem_list' %}" class="rounded-xl border border-slate-800 px-4 py-2.5 text-sm font-medium text-slate-400 hover:bg-[#0B0F14]">Cancel</a>
     </div>
   </form>
 </div>

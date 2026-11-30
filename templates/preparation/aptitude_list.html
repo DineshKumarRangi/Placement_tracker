@@ -1,9 +1,42 @@
+
 {% extends 'base.html' %}
 {% block title %}Aptitude Tracker · PrepTrack{% endblock %}
 {% block page_title %}Aptitude Practice Log{% endblock %}
 {% block page_subtitle %}<p class="text-xs text-slate-500">{{ stats.total_tests|default:0 }} tests logged · {{ stats.avg_accuracy|default:0|floatformat:1 }}% avg accuracy</p>{% endblock %}
 
 {% block content %}
+
+<style>
+  .aptitude-dark-form input:not([type="checkbox"]),
+  .aptitude-dark-form select,
+  .aptitude-dark-form textarea {
+    background-color: #0B0F14 !important;
+    color: #F5F7FA !important;
+    border: 1px solid #263342 !important;
+    border-radius: 10px;
+    color-scheme: dark;
+  }
+
+  .aptitude-dark-form select option {
+    background-color: #111820;
+    color: #F5F7FA;
+  }
+
+  .aptitude-dark-form input::placeholder,
+  .aptitude-dark-form textarea::placeholder {
+    color: #64748B !important;
+    opacity: 1;
+  }
+
+  .aptitude-dark-form input:focus,
+  .aptitude-dark-form select:focus,
+  .aptitude-dark-form textarea:focus {
+    border-color: #B7F34A !important;
+    outline: none;
+    box-shadow: 0 0 0 1px #B7F34A;
+  }
+</style>
+
 <div class="grid gap-6 lg:grid-cols-3">
   <!-- Add Test Form -->
   <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs h-fit">
@@ -11,19 +44,24 @@
       <i data-lucide="plus-circle" class="h-4 w-4 text-[#B7F34A]"></i>
       Log Aptitude Test
     </h2>
-    <form method="post" class="space-y-3.5" data-loading>
+
+    <form method="post" class="aptitude-dark-form space-y-3.5" data-loading>
       {% csrf_token %}
+
       {% if form.errors %}
-      <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{{ form.errors }}</div>
+      <div class="rounded-xl border border-rose-800 bg-rose-950/30 p-3 text-xs text-rose-300">{{ form.errors }}</div>
       {% endif %}
+
       <div>
         <label class="mb-1 block text-xs font-semibold text-slate-400">Category *</label>
         {{ form.category }}
       </div>
+
       <div>
         <label class="mb-1 block text-xs font-semibold text-slate-400">Test Name *</label>
         {{ form.test_name }}
       </div>
+
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-400">Total Questions</label>
@@ -34,6 +72,7 @@
           {{ form.correct_answers }}
         </div>
       </div>
+
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-400">Time (min)</label>
@@ -44,7 +83,8 @@
           {{ form.date }}
         </div>
       </div>
-      <button type="submit" class="w-full rounded-xl bg-[#B7F34A] text-[#0B0F14] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B7F34A] transition">
+
+      <button type="submit" class="w-full rounded-xl bg-[#B7F34A] text-[#0B0F14] px-4 py-2.5 text-sm font-semibold hover:brightness-95 transition">
         Save Test Log
       </button>
     </form>
@@ -52,10 +92,12 @@
 
   <!-- Chart & Logs Table -->
   <div class="lg:col-span-2 space-y-6">
+
     <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
       <div class="mb-3 flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-100">Accuracy Trend (%)</h3>
-        <form method="get" class="flex items-center gap-2">
+
+        <form method="get" class="aptitude-dark-form flex items-center gap-2">
           <select name="category" onchange="this.form.submit()" class="rounded-xl border border-slate-800 px-3 py-1.5 text-xs">
             <option value="">All Categories</option>
             {% for cat in categories %}
@@ -64,6 +106,7 @@
           </select>
         </form>
       </div>
+
       <div class="h-52"><canvas id="aptChart"></canvas></div>
     </div>
 
@@ -80,6 +123,7 @@
               <th class="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
+
           <tbody class="divide-y divide-slate-800/80">
             {% for log in logs %}
             <tr class="hover:bg-[#0B0F14]/60">
@@ -87,23 +131,29 @@
                 <p class="font-semibold text-slate-100">{{ log.test_name }}</p>
                 <p class="text-[11px] text-slate-400">{{ log.date|date:"M d, Y" }}</p>
               </td>
+
               <td class="px-4 py-3 text-slate-400">{{ log.category.name|default:'General' }}</td>
+
               <td class="px-4 py-3 font-medium text-slate-300">{{ log.correct_answers }}/{{ log.total_questions }}</td>
+
               <td class="px-4 py-3">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {% if log.accuracy_percentage >= 75 %}bg-emerald-500/10 text-emerald-400{% elif log.accuracy_percentage >= 50 %}bg-amber-500/10 text-amber-400{% else %}bg-rose-500/10 text-rose-400{% endif %}">
                   {{ log.accuracy_percentage }}%
                 </span>
               </td>
+
               <td class="px-4 py-3 text-slate-500">{{ log.time_taken_minutes }}m</td>
+
               <td class="px-4 py-3 text-right">
                 <form method="post" action="{% url 'preparation:aptitude_delete' log.pk %}" onsubmit="return confirm('Delete this test log?');">
                   {% csrf_token %}
-                  <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                  <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-950/40 hover:text-rose-400">
                     <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                   </button>
                 </form>
               </td>
             </tr>
+
             {% empty %}
             <tr>
               <td colspan="6" class="p-6">
@@ -114,6 +164,7 @@
           </tbody>
         </table>
       </div>
+
       {% include 'partials/_pagination.html' %}
     </div>
   </div>
@@ -123,6 +174,7 @@
 {% block extra_scripts %}
 <script>
   const aptData = {{ chart_json|safe }};
+
   new Chart(document.getElementById('aptChart'), {
     type: 'line',
     data: {

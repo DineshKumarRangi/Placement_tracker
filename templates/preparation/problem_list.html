@@ -1,9 +1,45 @@
+
 {% extends 'base.html' %}
 {% block title %}DSA Tracker · PrepTrack{% endblock %}
 {% block page_title %}DSA & Coding Tracker{% endblock %}
 {% block page_subtitle %}<p class="text-xs text-slate-500">{{ solved_count }} solved · {{ revision_count }} flagged for revision · {{ solved_today_count }} solved today</p>{% endblock %}
 
 {% block content %}
+
+<style>
+  .dsa-dark-form input:not([type="checkbox"]),
+  .dsa-dark-form select,
+  .dsa-dark-form textarea {
+    background-color: #0B0F14 !important;
+    color: #F5F7FA !important;
+    border: 1px solid #263342 !important;
+    border-radius: 10px;
+    color-scheme: dark;
+  }
+
+  .dsa-dark-form input::placeholder,
+  .dsa-dark-form textarea::placeholder {
+    color: #64748B !important;
+    opacity: 1;
+  }
+
+  .dsa-dark-form select option {
+    background-color: #111820;
+    color: #F5F7FA;
+  }
+
+  .dsa-dark-form input:focus,
+  .dsa-dark-form select:focus,
+  .dsa-dark-form textarea:focus {
+    border-color: #B7F34A !important;
+    outline: none;
+  }
+
+  .dsa-dark-form input[type="checkbox"] {
+    accent-color: #B7F34A;
+  }
+</style>
+
 <!-- Top Stats -->
 <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
   <div class="rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
@@ -29,6 +65,7 @@
 </div>
 
 <div class="grid gap-6 lg:grid-cols-3">
+
   <!-- Left: Add Problem Form & Topic Progress -->
   <div class="space-y-6">
     <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
@@ -36,21 +73,26 @@
         <i data-lucide="plus-circle" class="h-4 w-4 text-[#B7F34A]"></i>
         Add Coding Problem
       </h2>
-      <form method="post" class="space-y-3.5" data-loading>
+
+      <form method="post" class="dsa-dark-form space-y-3.5" data-loading>
         {% csrf_token %}
+
         {% if form.errors %}
-        <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+        <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400">
           {{ form.errors }}
         </div>
         {% endif %}
+
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-400">Title *</label>
           {{ form.title }}
         </div>
+
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-400">Problem URL *</label>
           {{ form.url }}
         </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-400">Platform</label>
@@ -61,6 +103,7 @@
             {{ form.topic }}
           </div>
         </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-400">Difficulty</label>
@@ -71,6 +114,7 @@
             {{ form.status }}
           </div>
         </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-400">Date Solved</label>
@@ -81,15 +125,18 @@
             {{ form.time_taken_minutes }}
           </div>
         </div>
+
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-400">Notes</label>
           {{ form.notes }}
         </div>
+
         <label class="flex items-center gap-2 text-xs font-medium text-slate-300">
           {{ form.needs_revision }}
           Flag for revision
         </label>
-        <button type="submit" class="w-full rounded-xl bg-[#B7F34A] text-[#0B0F14] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B7F34A] transition">
+
+        <button type="submit" class="w-full rounded-xl bg-[#B7F34A] px-4 py-2.5 text-sm font-semibold text-[#0B0F14] hover:bg-[#a6df3c] transition">
           Save Problem
         </button>
       </form>
@@ -115,44 +162,50 @@
     {% endif %}
   </div>
 
-  <!-- Right: Filters, Problem Table & Curated Set -->
   <div class="lg:col-span-2 space-y-6">
+
     <!-- Filter & Sort Bar -->
-    <form method="get" class="rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
+    <form method="get" class="dsa-dark-form rounded-2xl border border-slate-800 bg-[#111820] p-4 shadow-xs">
       <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
+
         <input type="text" name="q" value="{{ filters.q }}" placeholder="Search title or notes..." class="sm:col-span-2 rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none" />
+
         <select name="topic" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="">All Topics</option>
           {% for t in dsa_topics %}
           <option value="{{ t.id }}" {% if filters.topic == t.id|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>
           {% endfor %}
         </select>
+
         <select name="difficulty" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="">Difficulty</option>
           {% for val, lbl in difficulty_choices %}
           <option value="{{ val }}" {% if filters.difficulty == val %}selected{% endif %}>{{ lbl }}</option>
           {% endfor %}
         </select>
+
         <select name="status" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="">Status</option>
           {% for val, lbl in status_choices %}
           <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ lbl }}</option>
           {% endfor %}
         </select>
+
         <select name="sort" class="rounded-xl border border-slate-800 px-3 py-2 text-xs focus:border-[#B7F34A] focus:outline-none">
           <option value="-updated_at" {% if sort_by == '-updated_at' %}selected{% endif %}>Recent</option>
           <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title A-Z</option>
           <option value="difficulty" {% if sort_by == 'difficulty' %}selected{% endif %}>Difficulty</option>
           <option value="-date_solved" {% if sort_by == '-date_solved' %}selected{% endif %}>Date Solved</option>
         </select>
+
         <div class="flex items-center gap-2">
           <button type="submit" class="flex-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">Apply</button>
-          <a href="{% url 'preparation:problem_list' %}?revision=1" class="rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-100" title="Revision List">Rev</a>
+          <a href="{% url 'preparation:problem_list' %}?revision=1" class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-xs font-semibold text-amber-400 hover:bg-amber-500/20" title="Revision List">Rev</a>
         </div>
       </div>
     </form>
 
-    <!-- Problems Table -->
+
     <div class="overflow-hidden rounded-2xl border border-slate-800 bg-[#111820] shadow-xs">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
@@ -165,6 +218,7 @@
               <th class="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
+
           <tbody class="divide-y divide-slate-800/80">
             {% for p in problems %}
             <tr class="hover:bg-[#0B0F14]/60 transition">
@@ -174,13 +228,16 @@
                     {{ p.title }}
                     <i data-lucide="external-link" class="h-3 w-3 text-slate-400"></i>
                   </a>
+
                   {% if p.needs_revision %}
-                  <span class="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">Revise</span>
+                  <span class="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">Revise</span>
                   {% endif %}
                 </div>
                 <p class="text-[11px] text-slate-400">{{ p.get_platform_display }}{% if p.time_taken_minutes %} · {{ p.time_taken_minutes }}m{% endif %}</p>
               </td>
+
               <td class="px-4 py-3 text-slate-400">{{ p.topic.name|default:'—' }}</td>
+
               <td class="px-4 py-3">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold
                   {% if p.difficulty == 'easy' %}bg-emerald-500/10 text-emerald-400
@@ -189,35 +246,40 @@
                   {{ p.get_difficulty_display }}
                 </span>
               </td>
+
               <td class="px-4 py-3">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold
                   {% if p.status == 'solved' %}bg-[#B7F34A]/10 text-[#B7F34A]
                   {% elif p.status == 'needs_revision' %}bg-amber-500/10 text-amber-400
-                  {% elif p.status == 'attempted' %}bg-sky-50 text-sky-700
+                  {% elif p.status == 'attempted' %}bg-sky-500/10 text-sky-400
                   {% else %}bg-slate-800/80 text-slate-400{% endif %}">
                   {{ p.get_status_display }}
                 </span>
               </td>
+
               <td class="px-4 py-3 text-right">
                 <div class="inline-flex items-center gap-1">
                   <form method="post" action="{% url 'preparation:problem_toggle_revision' p.pk %}">
                     {% csrf_token %}
-                    <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-amber-50 hover:text-amber-600" title="Toggle Revision">
+                    <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-amber-500/10 hover:text-amber-400" title="Toggle Revision">
                       <i data-lucide="bookmark" class="h-3.5 w-3.5"></i>
                     </button>
                   </form>
+
                   <a href="{% url 'preparation:problem_edit' p.pk %}" class="rounded-lg p-1.5 text-slate-400 hover:bg-[#B7F34A]/10 hover:text-[#B7F34A]" title="Edit">
                     <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
                   </a>
+
                   <form method="post" action="{% url 'preparation:problem_delete' p.pk %}" onsubmit="return confirm('Delete this problem?');">
                     {% csrf_token %}
-                    <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="Delete">
+                    <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-400" title="Delete">
                       <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                     </button>
                   </form>
                 </div>
               </td>
             </tr>
+
             {% empty %}
             <tr>
               <td colspan="5" class="p-6">
@@ -228,6 +290,7 @@
           </tbody>
         </table>
       </div>
+
       {% include 'partials/_pagination.html' %}
     </div>
 
@@ -235,6 +298,7 @@
     {% if curated_problems %}
     <div class="rounded-2xl border border-slate-800 bg-[#111820] p-5 shadow-xs">
       <h3 class="text-sm font-bold text-slate-100 mb-3">Recommended Curated Problems</h3>
+
       <div class="grid gap-3 sm:grid-cols-2">
         {% for cp in curated_problems %}
         <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800/70 bg-[#0B0F14]/70 p-3">
@@ -242,19 +306,21 @@
             <a href="{{ cp.url }}" target="_blank" rel="noopener" class="truncate block text-xs font-semibold text-slate-100 hover:text-[#B7F34A]">{{ cp.title }}</a>
             <p class="text-[11px] text-slate-500">{{ cp.topic.name|default:'DSA' }} · {{ cp.get_difficulty_display }}</p>
           </div>
+
           {% if cp.url in existing_urls %}
-            <span class="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">Added</span>
+          <span class="shrink-0 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-400">Added</span>
           {% else %}
-            <form method="post" action="{% url 'preparation:import_curated_problem' cp.pk %}">
-              {% csrf_token %}
-              <button type="submit" class="shrink-0 rounded-lg bg-[#B7F34A] text-[#0B0F14] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#B7F34A] transition">+ Track</button>
-            </form>
+          <form method="post" action="{% url 'preparation:import_curated_problem' cp.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="shrink-0 rounded-lg bg-[#B7F34A] px-2.5 py-1 text-[11px] font-semibold text-[#0B0F14] hover:bg-[#a6df3c] transition">+ Track</button>
+          </form>
           {% endif %}
         </div>
         {% endfor %}
       </div>
     </div>
     {% endif %}
+
   </div>
 </div>
 {% endblock %}

@@ -1,9 +1,39 @@
+
 {% extends 'base.html' %}
 {% block title %}Core CS Subjects · PrepTrack{% endblock %}
 {% block page_title %}Core CS Subject Tracker{% endblock %}
 {% block page_subtitle %}<p class="text-xs text-slate-500">Track topic mastery, confidence ratings, and weak areas across CS fundamentals</p>{% endblock %}
 
 {% block content %}
+
+<style>
+  .subject-dark-form select,
+  .subject-dark-form input[type="text"] {
+    background-color: #0B0F14 !important;
+    color: #F5F7FA !important;
+    border: 1px solid #263342 !important;
+    border-radius: 10px;
+    color-scheme: dark;
+  }
+
+  .subject-dark-form select option {
+    background-color: #111820;
+    color: #F5F7FA;
+  }
+
+  .subject-dark-form input::placeholder {
+    color: #64748B !important;
+    opacity: 1;
+  }
+
+  .subject-dark-form select:focus,
+  .subject-dark-form input:focus {
+    border-color: #B7F34A !important;
+    outline: none;
+    box-shadow: 0 0 0 1px #B7F34A;
+  }
+</style>
+
 {% if weak_topics %}
 <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
   <div class="flex items-center gap-2 text-xs font-bold text-amber-800 mb-2">
@@ -39,14 +69,16 @@
     {% if subj.rows %}
     <div class="divide-y divide-slate-800/80">
       {% for row in subj.rows %}
-      <form method="post" action="{% url 'preparation:subject_update' row.topic.id %}" class="grid gap-3 py-3 sm:grid-cols-12 items-center">
+      <form method="post" action="{% url 'preparation:subject_update' row.topic.id %}" class="subject-dark-form grid gap-3 py-3 sm:grid-cols-12 items-center">
         {% csrf_token %}
+
         <div class="sm:col-span-4">
           <p class="text-xs font-semibold text-slate-100">{{ row.topic.name }}</p>
           {% if row.topic.description %}
           <p class="text-[11px] text-slate-400">{{ row.topic.description }}</p>
           {% endif %}
         </div>
+
         <div class="sm:col-span-2">
           <select name="status" class="w-full rounded-xl border border-slate-800 px-2.5 py-1.5 text-xs focus:border-[#B7F34A] focus:outline-none">
             {% for val, lbl in status_choices %}
@@ -54,6 +86,7 @@
             {% endfor %}
           </select>
         </div>
+
         <div class="sm:col-span-2">
           <select name="confidence_rating" class="w-full rounded-xl border border-slate-800 px-2.5 py-1.5 text-xs focus:border-[#B7F34A] focus:outline-none">
             {% for i in "12345" %}
@@ -61,9 +94,11 @@
             {% endfor %}
           </select>
         </div>
+
         <div class="sm:col-span-3">
           <input type="text" name="notes" value="{{ row.notes }}" placeholder="Personal notes..." class="w-full rounded-xl border border-slate-800 px-2.5 py-1.5 text-xs focus:border-[#B7F34A] focus:outline-none" />
         </div>
+
         <div class="sm:col-span-1 text-right">
           <button type="submit" class="w-full sm:w-auto rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B7F34A] text-[#0B0F14] transition">Save</button>
         </div>
